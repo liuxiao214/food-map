@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>潮汕美食地图 · 33 家收藏</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{
+    --bg:#f7f2e8;
+    --paper:#fffdf9;
+    --ink:#2b2620;
+    --ink2:#6d6357;
+    --ink3:#9b8f80;
+    --line:#e7dccb;
+    --red:#c0372c;
+    --orange:#e2913f;
+    --teal:#2f6f61;
+    --shadow:0 10px 28px rgba(58,44,28,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:#dccfb9;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:16px;padding:12px 22px;
+    background:rgba(255,253,249,.9);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);position:relative;z-index:20;
+  }
+  .logo{
+    width:44px;height:44px;flex:none;border-radius:14px;color:#fff;
+    background:linear-gradient(140deg,#c0372c,#e2913f);
+    display:grid;place-items:center;font-size:21px;font-weight:800;
+    box-shadow:0 8px 18px rgba(192,55,44,.26)
+  }
+  .brand h1{margin:0;font-size:17px;letter-spacing:.6px}
+  .brand p{margin:3px 0 0;font-size:12px;color:var(--ink3);letter-spacing:.2px}
+  .spacer{flex:1}
+  .city-tabs{display:flex;gap:4px;background:#efe7d9;padding:4px;border-radius:12px}
+  .city-tabs button{
+    border:0;background:transparent;padding:8px 18px;border-radius:9px;
+    font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer;transition:.22s
+  }
+  .city-tabs button.on{background:#fff;color:var(--red);box-shadow:0 4px 10px rgba(58,44,28,.12)}
+  .stats{display:flex;gap:14px;padding-left:18px;border-left:1px solid var(--line)}
+  .stat b{display:block;font-size:16px;line-height:1.1}
+  .stat span{font-size:11px;color:var(--ink3)}
+
+  /* ---------- 主体 ---------- */
+  main{
+    display:grid;grid-template-columns:352px 1fr;
+    height:calc(100dvh - 69px);overflow:hidden;
+  }
+  .sidebar{
+    display:flex;flex-direction:column;min-height:0;
+    background:#fbf7ef;border-right:1px solid var(--line);
+  }
+  .search{margin:14px 14px 6px;position:relative}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.45}
+  .search input{
+    width:100%;padding:11px 14px 11px 36px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;font-size:13.5px;outline:none;color:var(--ink);transition:.2s
+  }
+  .search input:focus{border-color:#d8b98e;box-shadow:0 0 0 3px rgba(226,145,63,.13)}
+  .list{flex:1;overflow-y:auto;padding:6px 12px 14px;display:flex;flex-direction:column;gap:8px}
+  .card{
+    display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;
+    flex:0 0 auto;
+    padding:12px 13px;border:1px solid transparent;border-radius:14px;background:#fff;
+    cursor:pointer;transition:.18s;box-shadow:0 1px 2px rgba(58,44,28,.05);position:relative;overflow:hidden
+  }
+  .card:before{
+    content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--dotc);opacity:.85
+  }
+  .card:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(58,44,28,.09)}
+  .card.sel{border-color:var(--red);background:#fff9f5;box-shadow:0 8px 20px rgba(192,55,44,.14)}
+  .c-main{flex:1;min-width:0}
+  .c-name{font-size:13.5px;font-weight:650;line-height:1.35;letter-spacing:.2px}
+  .c-branch{font-size:11px;font-weight:400;color:var(--ink3);margin-left:4px}
+  .c-meta{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:11.5px;color:var(--ink2)}
+  .c-meta b{color:var(--orange);font-size:12px}
+  .c-meta .rank{color:var(--teal);font-size:11px;letter-spacing:1px}
+  .c-cat{margin-top:5px;font-size:11px;color:var(--ink3)}
+  .pill{
+    flex:none;font-size:10.5px;padding:3px 7px;border-radius:20px;letter-spacing:.2px;
+    background:#eef6f2;color:var(--teal);font-weight:600;white-space:nowrap
+  }
+  .pill.off{background:#f2eee7;color:var(--ink3)}
+  .pill.mark{background:#fdeee7;color:#bf5b34}
+  .sel-badge{
+    position:absolute;right:11px;bottom:10px;width:19px;height:19px;border-radius:50%;
+    background:var(--red);color:#fff;font-size:11px;font-weight:700;
+    display:grid;place-items:center;box-shadow:0 3px 8px rgba(192,55,44,.35)
+  }
+  .list-empty{padding:40px 10px;text-align:center;color:var(--ink3);font-size:12.5px}
+  .foot{
+    padding:10px 16px 14px;border-top:1px solid var(--line);font-size:10.5px;
+    color:var(--ink3);line-height:1.6;background:#fbf7ef
+  }
+
+  /* ---------- 星星 ---------- */
+  .stars{position:relative;display:inline-block;font-size:11px;line-height:1;letter-spacing:1px;color:#ded2bf}
+  .stars .fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#efa63f}
+
+  /* ---------- 地图 ---------- */
+  .mapwrap{position:relative;display:flex;min-height:0;background:#efe8da;overflow:hidden}
+  .mapcol{position:relative;flex:1;min-width:0}
+  #map{position:absolute;inset:0;z-index:0;background:#e9e2d4}
+  .leaflet-container{background:#e9e2d4;font-family:inherit}
+  .leaflet-control-attribution{
+    font-size:10px;background:rgba(255,253,249,.82);color:#8d8172;
+    border-radius:8px 0 0 0;padding:2px 6px
+  }
+  .leaflet-control-attribution a{color:#8d8172}
+  .leaflet-bar a{border-radius:6px !important;color:#5f564a}
+  .leaflet-bar a:hover{background:#fdf7ed;color:var(--red)}
+
+  /* 自定义图钉 */
+  .mki{position:relative}
+  .mki .pin{
+    position:absolute;left:0;top:0;transform:translate(-50%,-50%);
+    width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+    color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.2px;
+    border:3px solid #fffdf9;box-shadow:0 4px 10px rgba(60,40,20,.32);
+    transition:transform .18s, box-shadow .18s
+  }
+  .mki:hover .pin{transform:translate(-50%,-50%) scale(1.1)}
+  .mki .lbl{
+    position:absolute;left:0;top:17px;transform:translateX(-50%);
+    white-space:nowrap;font-size:11.5px;font-weight:650;color:#4a4137;
+    text-shadow:0 0 3px #fbf6ec,0 0 3px #fbf6ec,0 0 4px #fbf6ec,0 0 6px #fbf6ec;
+    pointer-events:none;letter-spacing:.2px
+  }
+  .mki .badge{
+    position:absolute;left:8px;top:-21px;width:18px;height:18px;border-radius:50%;
+    background:#2b2620;color:#fff;font-size:10px;font-weight:800;
+    display:grid;place-items:center;border:2.5px solid #fffdf9;
+    box-shadow:0 2px 6px rgba(0,0,0,.25)
+  }
+  .mki.sel .pin{box-shadow:0 0 0 6px rgba(192,55,44,.16),0 6px 16px rgba(60,40,20,.35)}
+
+  @keyframes dash{to{stroke-dashoffset:-36}}
+  .route-line{animation:dash 1.1s linear infinite}
+  .dist-label{
+    background:#fffdf9;border:1px solid #e3d2ba;color:#a83a2c;
+    font-weight:700;font-size:11.5px;padding:3px 9px;border-radius:20px;
+    box-shadow:0 4px 12px rgba(60,40,20,.14);white-space:nowrap
+  }
+  .dist-label:before{display:none !important}
+
+  .hint{
+    position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:4;
+    background:rgba(43,38,32,.88);color:#fff5e8;padding:9px 18px;border-radius:30px;
+    font-size:12.5px;letter-spacing:.3px;white-space:nowrap;pointer-events:none;
+    box-shadow:0 10px 24px rgba(0,0,0,.18);display:flex;align-items:center;gap:8px;
+    animation:rise .35s ease both
+  }
+  .hint b{color:#ffcf8f}
+  @keyframes rise{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+  .mapnote{
+    position:absolute;left:14px;top:12px;font-size:10.5px;color:#8d8172;z-index:3;
+    background:rgba(255,253,249,.72);padding:4px 9px;border-radius:20px;backdrop-filter:blur(4px)
+  }
+
+  /* ---------- 路线卡 ---------- */
+  .routecard{
+    position:absolute;left:16px;bottom:16px;width:314px;max-width:calc(100% - 32px);z-index:5;
+    background:rgba(255,253,249,.97);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:14px 15px;backdrop-filter:blur(8px);
+    animation:rise2 .28s ease both
+  }
+  @keyframes rise2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .rc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .rc-top span{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--ink3)}
+  .rc-top button{border:0;background:transparent;color:var(--ink3);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}
+  .rc-top button:hover{color:var(--red)}
+  .rc-stops{display:flex;flex-direction:column;gap:7px}
+  .stop{display:flex;align-items:center;gap:8px}
+  .stop .b{
+    width:19px;height:19px;flex:none;border-radius:6px;display:grid;place-items:center;
+    font-size:11px;font-weight:800;color:#fff;background:var(--red)
+  }
+  .stop.b2 .b{background:#2f6f61}
+  .stop .n{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stop .a{font-size:10.5px;color:var(--ink3);margin-left:auto;white-space:nowrap}
+  .rc-dash{margin:8px 0 10px 9px;border-left:2px dashed #ddcdb6;height:12px}
+  .rc-metrics{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+    padding-top:11px;border-top:1px dashed var(--line)
+  }
+  .rc-metrics div{text-align:center}
+  .rc-metrics b{display:block;font-size:16px;line-height:1.2;color:var(--red);letter-spacing:-.3px}
+  .rc-metrics span{font-size:10.5px;color:var(--ink3)}
+  .rc-actions{display:flex;gap:8px;margin-top:11px}
+  .rc-actions button{
+    flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff;
+    font-size:12px;color:var(--ink2);cursor:pointer;transition:.18s
+  }
+  .rc-actions button:hover{border-color:#d8b98e;color:var(--red);background:#fffaf4}
+  .rc-warn{
+    margin-top:10px;padding:8px 10px;border-radius:10px;background:#fdf3e9;
+    font-size:11px;color:#a26a2e;line-height:1.6
+  }
+
+  /* ---------- 详情 ---------- */
+  .detail{
+    width:340px;flex:none;border-left:1px solid var(--line);background:var(--paper);
+    overflow-y:auto;padding:20px 20px 26px;position:relative
+  }
+  .detail[hidden]{display:none}
+  .d-cat{font-size:11px;letter-spacing:1px;color:var(--orange);font-weight:700}
+  .d-close{
+    position:absolute;right:14px;top:14px;width:26px;height:26px;border-radius:50%;
+    border:1px solid var(--line);background:#fff;color:var(--ink3);cursor:pointer;font-size:15px;line-height:1
+  }
+  .d-close:hover{color:var(--red);border-color:#e3c3a8}
+  .d-name{font-size:18px;font-weight:750;line-height:1.35;margin:8px 34px 3px 0;letter-spacing:.2px}
+  .d-branch{font-size:12px;color:var(--ink3)}
+  .d-score{
+    display:flex;align-items:center;gap:12px;margin:16px 0 4px;padding:13px 14px;
+    border-radius:14px;background:linear-gradient(135deg,#fff6ea,#fffdf9);border:1px solid #f3e4cd
+  }
+  .d-num{font-size:30px;font-weight:800;color:var(--red);line-height:1;letter-spacing:-1px}
+  .d-score-sub{font-size:11.5px;color:var(--ink2);margin-top:5px}
+  .d-rows{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+  .d-row{display:flex;gap:10px;font-size:12.5px;line-height:1.6}
+  .d-row .k{flex:none;width:62px;color:var(--ink3);font-size:11.5px;padding-top:1px}
+  .d-row .v{flex:1;color:var(--ink);min-width:0}
+  .open-tag{
+    display:inline-block;margin-left:6px;font-size:10px;padding:1px 6px;border-radius:20px;
+    background:#eef6f2;color:var(--teal);font-weight:700;vertical-align:1px
+  }
+  .open-tag.off{background:#f3eee6;color:#a2957f}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .chip{
+    font-size:11px;padding:3px 9px;border-radius:8px;background:#f6efe3;color:#8a7256;letter-spacing:.2px
+  }
+  .chip.dish{background:#fff3e6;color:#b96c2c}
+  .d-note{
+    margin-top:16px;padding:10px 12px;border-radius:12px;background:#f7f2e8;
+    font-size:11.5px;line-height:1.7;color:var(--ink2);border-left:3px solid #e3cfae
+  }
+  .d-actions{display:flex;gap:8px;margin-top:18px}
+  .d-actions button{
+    flex:1;padding:11px;border-radius:12px;border:0;background:var(--red);color:#fff;
+    font-size:13px;font-weight:650;cursor:pointer;transition:.18s;box-shadow:0 8px 18px rgba(192,55,44,.22)
+  }
+  .d-actions button:hover{transform:translateY(-1px);box-shadow:0 12px 22px rgba(192,55,44,.3)}
+  .d-actions button.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);box-shadow:none;font-weight:500}
+  .d-actions button.ghost:hover{border-color:#dcc4a3;color:var(--red);box-shadow:none}
+  .d-dp{
+    display:block;margin-top:10px;padding:9px;border-radius:11px;text-align:center;
+    font-size:12px;color:#b8551f;text-decoration:none;letter-spacing:.3px;
+    border:1px dashed #e6cbaa;background:#fffaf3;transition:.18s
+  }
+  .d-dp:hover{background:#fff2e2;border-color:#d9a96f;color:var(--red)}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:960px){
+    main{grid-template-columns:1fr;grid-template-rows:none;height:auto;overflow:visible}
+    .mapwrap{order:1;height:60dvh;min-height:380px}
+    .sidebar{order:2;border-right:0;border-top:1px solid var(--line);height:auto}
+    .list{max-height:none;overflow:visible}
+    .detail{
+      position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;max-height:64%;
+      border-radius:20px 20px 0 0;box-shadow:0 -12px 34px rgba(58,44,28,.2);z-index:8;
+      border-left:0;padding:18px 18px 30px
+    }
+    .routecard{width:auto;left:12px;right:12px;top:12px;bottom:auto;z-index:5}
+    .hint{bottom:auto;top:14px;z-index:6}
+    .mapnote{display:none}
+    .stats{display:none}
+    .topbar{padding:10px 14px;gap:10px}
+    .brand p{display:none}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">潮</div>
+  <div class="brand">
+    <h1>潮汕美食地图</h1>
+    <p>收藏清单 · 大众点评评分整理 · 步行路线规划</p>
+  </div>
+  <div class="spacer"></div>
+  <div class="city-tabs" id="cityTabs"></div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main>
+  <aside class="sidebar">
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+      </svg>
+      <input id="search" type="search" placeholder="搜索店名 / 品类 / 商圈…" autocomplete="off" />
+    </div>
+    <div class="list" id="list"></div>
+    <div class="foot">
+      评分、点评数、人均整理自大众点评收藏截图；营业时间为整理参考值，出行前请再次确认。<br/>
+      带「清单推荐」的店铺来自攻略清单，暂无点评数据；店铺坐标为商圈近似点，步行距离由公开路网步行路径计算。
+    </div>
+  </aside>
+
+  <section class="mapwrap">
+    <div class="mapcol" id="mapcol">
+      <div id="map"></div>
+      <div class="mapnote" id="mapnote">底图 © 高德地图 · 坐标为商圈近似点</div>
+      <div class="hint" id="hint">点击店铺查看点评详情 · 再点第二家规划步行路线</div>
+      <div class="routecard" id="routecard" hidden></div>
+    </div>
+    <aside class="detail" id="detail" hidden></aside>
+  </section>
+</main>
+
+<script>
+/* =========================================================
+   数据：整理自大众点评收藏截图（评分 / 点评数 / 人均 / 商圈）
+   坐标为商圈近似经纬度，用于图上定位与距离估算
+   ========================================================= */
+const STORES = [
+  /* ---------------- 潮州 ---------------- */
+  {id:'cz1', city:'潮州', name:'豆發咘咘·潮汕传统甜食', branch:'古城开元店', short:'豆發咘咘',
+   rating:4.1, reviews:1493, price:18, cat:'甜品', area:'牌坊街城区',
+   lng:116.6228, lat:23.6572, hours:'10:00–23:00',
+   tags:['收录5年','免费停车','可带宠物','复古风格','免费Wi-Fi'],
+   dishes:['豆花甜汤','草粿','鸭母捻'],
+   note:'开在古城牌坊街里，逛完开元寺、广济桥顺路歇脚，甜汤偏传统口味。'},
+
+  {id:'cz2', city:'潮州', name:'阿荣砂锅粥', branch:'永护路店', short:'阿荣砂锅粥',
+   rating:4.4, reviews:17372, price:86, cat:'潮汕菜', area:'新桥路 · 三利街',
+   lng:116.6172, lat:23.6598, hours:'11:00–02:00',
+   tags:['2026年上榜餐厅','收录12年','有包厢','有大桌','付费停车'],
+   dishes:['砂锅粥','卤味拼盘','生腌血蚶','炒薄壳'],
+   note:'夜宵排档型，砂锅粥现点现煲，晚上十点后依然满座，建议错峰。'},
+
+  {id:'cz3', city:'潮州', name:'谢怀亮芝麻茶', branch:'', short:'谢怀亮芝麻茶',
+   rating:4.1, reviews:5138, price:12, cat:'快餐简餐', area:'牌坊街城区',
+   lng:116.6252, lat:23.6552, hours:'09:00–21:30',
+   tags:['牌坊街小吃快餐热门榜第3名','收录12年','免费停车'],
+   dishes:['芝麻茶','花生茶','油条','芝麻糊'],
+   note:'老字号茶饮小吃，芝麻茶配油条是本地人的经典搭配，人均十元出头。'},
+
+  {id:'cz4', city:'潮州', name:'林伯菜头粿', branch:'', short:'林伯菜头粿',
+   rating:4.1, reviews:131, price:18, cat:'小吃快餐', area:'浮洋商圈（潮安区）',
+   lng:116.5965, lat:23.6285, hours:'16:00–00:30',
+   tags:['浮洋商圈小吃快餐热门榜第1名','收录9年'],
+   dishes:['菜头粿','牛肉蚝蛋饺','蚝烙'],
+   note:'下午四点才开门，去早了没得吃；菜头粿现煎，锅气足。'},
+
+  {id:'cz5', city:'潮州', name:'崇姐特色花生豆浆', branch:'', short:'崇姐豆浆',
+   rating:4.4, reviews:167, price:10, cat:'饮品', area:'湘桥区',
+   lng:116.6288, lat:23.6606, hours:'06:30–11:30',
+   tags:['有宝宝椅','老洋房','早餐档'],
+   dishes:['花生豆浆','现磨豆浆','油条'],
+   note:'早餐档，卖完就收摊；花生豆浆浓稠，配油条最稳。'},
+
+  {id:'cz6', city:'潮州', name:'1989肠粉', branch:'', short:'1989肠粉',
+   rating:3.9, reviews:282, price:12, cat:'粤式茶点', area:'潮枫路',
+   lng:116.6092, lat:23.6652, hours:'06:00–14:00',
+   tags:['收录11年'],
+   dishes:['潮式肠粉','猪肉肠粉','牛肉肠粉'],
+   note:'早餐肠粉店，米浆现蒸，酱汁偏甜，本地人日常早点。'},
+
+  {id:'cz7', city:'潮州', name:'亚炒鱼饭', branch:'西新花苑店', short:'亚炒鱼饭',
+   rating:4.8, reviews:1120, price:47, cat:'潮汕菜', area:'新桥路 · 三利街',
+   lng:116.6152, lat:23.6618, hours:'11:00–20:30',
+   tags:['新桥路潮粤菜好评榜第1名','收录6年','免费停车'],
+   dishes:['鱼饭','炒薄壳','蚝烙','冻蟹'],
+   note:'清单里评分最高的一家（4.8），主打鱼饭与打冷，午市人多，建议早点到。',
+   badge:'消费过'},
+
+  {id:'cz8', city:'潮州', name:'非遗·十八曲鱼饺', branch:'电信店', short:'十八曲鱼饺',
+   rating:4.0, reviews:55, price:32, cat:'快餐简餐', area:'绿榕北路',
+   lng:116.6212, lat:23.6708, hours:'09:30–20:00',
+   tags:['绿榕北路小吃快餐热门榜第4名','付费停车','小清新风格'],
+   dishes:['十八曲鱼饺','鱼丸汤','鱼面'],
+   note:'非遗手艺的鱼饺，皮薄弹牙，汤底清甜，适合当下午小吃。'},
+
+  {id:'cz9', city:'潮州', name:'官塘兄弟·潮汕牛肉店', branch:'枫春路店', short:'官塘兄弟',
+   rating:4.7, reviews:6214, price:88, cat:'潮汕牛肉火锅', area:'人民广场',
+   lng:116.6312, lat:23.6634, hours:'10:30–02:00',
+   tags:['潮州火锅销量榜第1名','免费停车','有宝宝椅','可预订','无包厢'],
+   dishes:['雪花','三花趾','吊龙','匙仁','手打牛肉丸'],
+   note:'清单里点名要吃的店，部位齐全，雪花和三花趾通常最早卖完，晚到要碰运气。',
+   badge:'打卡过'},
+
+  /* ---------------- 汕头 ---------------- */
+  {id:'st1', city:'汕头', name:'桥头鲜烤', branch:'', short:'桥头鲜烤',
+   rating:4.0, reviews:100, price:72, cat:'烤串', area:'广厦新城',
+   lng:116.7050, lat:23.3760, hours:'17:00–02:00',
+   tags:['广厦新城烧烤烤串好评榜第6名','可带宠物','可预订','无包厢'],
+   dishes:['鲜烤牛肉','烤生蚝','烤鸡翅'],
+   note:'夜宵烧烤档，牛肉现切现烤，适合晚上宵夜配啤酒。',
+   badge:'评价过'},
+
+  {id:'st2', city:'汕头', name:'纪德来甜汤', branch:'金墩店', short:'纪德来甜汤',
+   rating:4.4, reviews:7678, price:24, cat:'甜品', area:'广厦新城',
+   lng:116.7092, lat:23.3730, hours:'10:30–23:30',
+   tags:['汕头面包蛋糕甜品热门榜第1名','可带宠物','复古风格'],
+   dishes:['芝麻奶冰','芋头西米露','甜汤'],
+   note:'老牌甜汤店，芝麻奶冰和芋头西米露是招牌，夏天来一碗很解腻。'},
+
+  {id:'st3', city:'汕头', name:'金口福牛肉·潮汕牛腩饭·牛肉蟹皇面', branch:'丹霞店', short:'金口福牛肉',
+   rating:4.4, reviews:934, price:28, cat:'快餐简餐', area:'万象城 · 苏宁广场',
+   lng:116.7152, lat:23.3625, hours:'10:30–21:30',
+   tags:['汕头小吃快餐好评榜第1名','收录5年','有大桌','付费停车'],
+   dishes:['双拼饭','湿炒牛肉粿','牛肉蟹皇面'],
+   note:'清单里写的双拼饭 + 湿炒牛肉粿，人均不到三十，性价比很高，逛商场顺路。'},
+
+  {id:'st4', city:'汕头', name:'志成蚝烙', branch:'指南里小区店', short:'志成蚝烙',
+   rating:3.9, reviews:110, price:18, cat:'潮汕菜', area:'中山公园',
+   lng:116.6815, lat:23.3610, hours:'11:00–21:00',
+   tags:['中山公园潮汕菜热门榜第2名','收录10年'],
+   dishes:['蚝烙','炒粿条','蚝爽'],
+   note:'社区小店，蚝烙外脆内嫩，薯粉比例调得刚好，逛中山公园时顺路。'},
+
+  {id:'st5', city:'汕头', name:'细姨甜汤', branch:'珠江店', short:'细姨甜汤',
+   rating:4.0, reviews:2564, price:17, cat:'甜品', area:'珠江路食街',
+   lng:116.7072, lat:23.3655, hours:'11:00–23:30',
+   tags:['珠江路食街甜品热门榜第1名','收录10年','复古风格'],
+   dishes:['甜汤','芋泥','清心丸'],
+   note:'珠江路食街的老甜汤铺，和旁边小吴肠粉可以一次打卡两家。'},
+
+  {id:'st6', city:'汕头', name:'潮禧记炸鸡翅×细姨甜汤', branch:'龙眼南路店', short:'潮禧记炸鸡翅',
+   rating:3.8, reviews:1171, price:19, cat:'快餐简餐', area:'龙眼南路',
+   lng:116.7005, lat:23.3590, hours:'14:00–01:00',
+   tags:['收录4年','炸鸡翅','甜汤'],
+   dishes:['炸鸡翅','甜汤'],
+   note:'炸鸡翅 + 甜汤的组合店，下午才开门，适合当下午茶或夜宵。'},
+
+  {id:'st7', city:'汕头', name:'杏花吴记牛肉火锅', branch:'', short:'杏花吴记',
+   rating:4.7, reviews:55067, price:106, cat:'潮汕牛肉火锅', area:'杏花美食街',
+   lng:116.6892, lat:23.3692, hours:'10:30–02:00',
+   tags:['2026年上榜餐厅','收录10年','有包厢','有大桌','付费停车'],
+   dishes:['五花趾','吊龙','匙柄','牛筋丸'],
+   note:'清单上的重头戏，5.5 万条点评、4.7 分，杏花美食街排队王，建议提前取号。'},
+
+  {id:'st8', city:'汕头', name:'小吴肠粉', branch:'珠江分店', short:'小吴肠粉',
+   rating:4.3, reviews:1217, price:14, cat:'快餐简餐', area:'珠江路食街',
+   lng:116.7086, lat:23.3672, hours:'06:30–13:30',
+   tags:['珠江路食街小吃快餐热门榜第4名','收录6年'],
+   dishes:['肠粉','猪肉肠粉','牛肉肠粉'],
+   note:'只做到午后一点半的早餐肠粉，米浆薄、酱汁香，早上去最合适。'},
+
+  {id:'st9', city:'汕头', name:'郑三喜·正宗潮州官塘鱼生虾生', branch:'', short:'郑三喜鱼生',
+   rating:4.4, reviews:2776, price:104, cat:'潮汕菜', area:'龙眼南路',
+   lng:116.7020, lat:23.3572, hours:'16:00–02:00',
+   tags:['龙眼南路潮汕菜口味榜第9名','收录10年','有大桌','免费停车'],
+   dishes:['鱼生','虾生','生腌膏蟹'],
+   note:'鱼生虾生专门店，晚餐与夜宵时段营业，配蒜片、花生和酱料一起吃。'},
+
+  /* ---- 攻略清单里点名、收藏列表中未出现的店（无点评数据） ---- */
+  {id:'czL1', city:'潮州', name:'海石花甜品', branch:'', short:'海石花',
+   rating:null, rank:3, cat:'甜品', area:'牌坊街城区',
+   lng:116.6206, lat:23.6585, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['海石花','石花膏'],
+   note:'清单里标了三个👍的消暑甜品，古城逛热了来一碗。'},
+
+  {id:'czL2', city:'潮州', name:'腐乳炸鸡', branch:'', short:'腐乳炸鸡',
+   rating:null, rank:3, cat:'小吃', area:'牌坊街城区',
+   lng:116.6239, lat:23.6562, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['腐乳炸鸡'],
+   note:'清单三个👍，潮式腐乳腌过再炸，咸香下酒。'},
+
+  {id:'czL3', city:'潮州', name:'炒冰', branch:'', short:'炒冰',
+   rating:null, rank:3, cat:'甜品', area:'牌坊街城区',
+   lng:116.6221, lat:23.6601, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['炒冰','水果炒冰'],
+   note:'清单三个👍，铁板现炒的水果冰，天气热的时候要排队。'},
+
+  {id:'czL4', city:'潮州', name:'雷记粿条面肠粉', branch:'', short:'雷记粿条面',
+   rating:null, rank:3, cat:'小吃快餐', area:'湘桥区',
+   lng:116.6193, lat:23.6642, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['粿条面','肠粉'],
+   note:'清单三个👍，粿条面和肠粉一起卖，早餐夜宵都能吃到。'},
+
+  {id:'stL1', city:'汕头', name:'晶华鱼丸', branch:'丽晶丸店', short:'晶华鱼丸',
+   rating:null, rank:3, cat:'潮汕小吃', area:'金平区',
+   lng:116.6958, lat:23.3662, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['鱼丸','鱼册'],
+   note:'清单三个👍，手工鱼丸弹牙，汤底清。'},
+
+  {id:'stL2', city:'汕头', name:'普宁熟地蟹·炒饭', branch:'', short:'熟地蟹炒饭',
+   rating:null, rank:3, cat:'潮汕菜', area:'金平区',
+   lng:116.6935, lat:23.3638, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['熟地蟹','炒饭'],
+   note:'清单三个👍，熟地蟹配炒饭，重口味的下饭菜。'},
+
+  {id:'stL3', city:'汕头', name:'老尾白粥', branch:'', short:'老尾白粥',
+   rating:null, rank:2, cat:'潮汕菜', area:'金平区',
+   lng:116.6872, lat:23.3649, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['白粥','杂咸'],
+   note:'清单两个👍，夜宵白粥配杂咸，汕头人的深夜标配。'},
+
+  {id:'stL4', city:'汕头', name:'隆江猪脚饭', branch:'', short:'隆江猪脚饭',
+   rating:null, rank:1, cat:'快餐简餐', area:'金平区',
+   lng:116.6985, lat:23.3629, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['猪脚饭'],
+   note:'清单里的一个👍，卤猪脚配白饭，便宜管饱。'},
+
+  {id:'stL5', city:'汕头', name:'反沙芋头', branch:'', short:'反沙芋头',
+   rating:null, rank:1, cat:'甜品', area:'金平区',
+   lng:116.7001, lat:23.3653, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['反沙芋头'],
+   note:'清单一个👍，糖霜裹芋条，现做才脆。'},
+
+  {id:'stL6', city:'汕头', name:'老胡甜汤', branch:'番薯甜汤', short:'老胡甜汤',
+   rating:null, rank:2, cat:'甜品', area:'金平区',
+   lng:116.6905, lat:23.3661, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['番薯甜汤'],
+   note:'清单特别写了番薯甜汤，冬天喝一碗很暖。'},
+
+  {id:'stL7', city:'汕头', name:'行运龙凤茶楼', branch:'早茶', short:'行运龙凤',
+   rating:null, rank:2, cat:'粤式早茶', area:'金平区',
+   lng:116.7043, lat:23.3692, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['早茶','虾饺','凤爪'],
+   note:'清单两个👍，想喝早茶时可以排进早上的一站。'},
+
+  {id:'stL8', city:'汕头', name:'乐果甜心', branch:'冰饮', short:'乐果甜心',
+   rating:null, rank:2, cat:'饮品', area:'金平区',
+   lng:116.7064, lat:23.3636, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['水果冰','鲜榨果汁'],
+   note:'清单两个👍，鲜果冰饮，吃完火锅解辣用。'},
+
+  {id:'stL9', city:'汕头', name:'东市凯兴白粥', branch:'生腌', short:'凯兴白粥',
+   rating:null, rank:2, cat:'潮汕菜', area:'金平区',
+   lng:116.6856, lat:23.3673, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['白粥','生腌'],
+   note:'清单两个👍，白粥配生腌，注意生腌量力而行。'},
+
+  {id:'stL10', city:'汕头', name:'甘草水果', branch:'', short:'甘草水果',
+   rating:null, rank:3, cat:'小吃', area:'金平区',
+   lng:116.6992, lat:23.3617, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['甘草水果'],
+   note:'清单三个👍，甘草水泡的现切水果，边走边吃。'},
+
+  {id:'stL11', city:'汕头', name:'二马路杯杯鲜', branch:'饮品', short:'杯杯鲜',
+   rating:null, rank:2, cat:'饮品', area:'金平区',
+   lng:116.7031, lat:23.3644, hours:null,
+   tags:['攻略清单提及','暂无点评数据'], dishes:['鲜榨果汁'],
+   note:'清单两个👍，老市区一带的鲜榨果汁档。'}
+];
+
+const CITIES = {
+  '潮州': { center:[23.6615, 116.6195], zoom:13 },
+  '汕头': { center:[23.3660, 116.7000], zoom:13 }
+};
+
+/* =========================================================
+   状态与工具
+   ========================================================= */
+const state = { city:'潮州', sel:[], q:'', detailOpen:false };
+const byId = id => STORES.find(s => s.id === id);
+
+const LIST_COLOR = '#2f6f61';
+function ratingColor(r){
+  if (r == null) return LIST_COLOR;
+  return r >= 4.5 ? '#c0372c' : (r >= 4.0 ? '#e2913f' : '#9a8f7d');
+}
+
+const rankHTML = n => `<span class="rank">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>`;
+
+function starsHTML(r){
+  if (r == null) return '';
+  return `<span class="stars">★★★★★<span class="fg" style="width:${(r/5*100).toFixed(1)}%">★★★★★</span></span>`;
+}
+
+function isOpen(hours){
+  if (!hours) return null;
+  const [a, b] = hours.split(/[–\-~]/).map(t => {
+    const [h, m] = t.trim().split(':').map(Number);
+    return h * 60 + m;
+  });
+  const now = new Date();
+  const t = now.getHours() * 60 + now.getMinutes();
+  return a <= b ? (t >= a && t < b) : (t >= a || t < b);
+}
+
+function haversine(a, b){
+  const R = 6371000, rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+const fmtDist = m => m < 1000 ? `${Math.round(m/10)*10} 米` : `${(m/1000).toFixed(2)} 公里`;
+const walkMin = m => Math.max(1, Math.round(m / 75));
+
+/* =========================================================
+   侧栏列表
+   ========================================================= */
+function renderTabs(){
+  const el = document.getElementById('cityTabs');
+  el.innerHTML = Object.keys(CITIES).map(c => {
+    const n = STORES.filter(s => s.city === c).length;
+    return `<button data-city="${c}" class="${state.city === c ? 'on' : ''}">${c} · ${n}</button>`;
+  }).join('');
+}
+
+function renderStats(){
+  const cur = STORES.filter(s => s.city === state.city);
+  const rated = cur.filter(s => s.rating != null);
+  const avg = rated.length ? (rated.reduce((a, s) => a + s.rating, 0) / rated.length).toFixed(1) : '—';
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><b>${cur.length}</b><span>${state.city}店铺</span></div>
+    <div class="stat"><b>${avg}</b><span>点评均分</span></div>
+    <div class="stat"><b>${STORES.length}</b><span>全部店铺</span></div>`;
+}
+
+function renderList(){
+  const el = document.getElementById('list');
+  const q = state.q.trim().toLowerCase();
+  const rows = STORES.filter(s => s.city === state.city).filter(s =>
+    !q || (s.name + s.branch + s.cat + s.area + s.dishes.join('')).toLowerCase().includes(q)
+  ).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+
+  if (!rows.length){
+    el.innerHTML = `<div class="list-empty">没有匹配的店铺，换个关键词试试</div>`;
+    return;
+  }
+  el.innerHTML = rows.map(s => {
+    const selIdx = state.sel.indexOf(s.id);
+    const open = isOpen(s.hours);
+    const meta = s.rating != null
+      ? `${starsHTML(s.rating)}<b>${s.rating.toFixed(1)}</b><span>· ${s.reviews} 条 · ¥${s.price}/人</span>`
+      : `${rankHTML(s.rank)}<span>· 攻略清单 · 暂无点评数据</span>`;
+    const pill = s.rating != null
+      ? `<div class="pill ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</div>`
+      : `<div class="pill mark">清单推荐</div>`;
+    return `<button class="card ${selIdx >= 0 ? 'sel' : ''}" data-id="${s.id}" style="--dotc:${ratingColor(s.rating)}">
+      <div class="c-main">
+        <div class="c-name">${s.name}${s.branch ? `<span class="c-branch">${s.branch}</span>` : ''}</div>
+        <div class="c-meta">${meta}</div>
+        <div class="c-cat">${s.cat} · ${s.area}${s.badge ? ` · <span style="color:#c07a3a">${s.badge}</span>` : ''}</div>
+      </div>
+      ${pill}
+      ${selIdx >= 0 ? `<div class="sel-badge">${selIdx === 0 ? 'A' : 'B'}</div>` : ''}
+    </button>`;
+  }).join('');
+}
+
+/* =========================================================
+   真实地图：Leaflet + 高德瓦片
+   ========================================================= */
+let map = null, mkLayer = null, rtLayer = null;
+
+/* WGS84 → GCJ-02：高德瓦片为火星坐标，纠偏后店铺才与道路对齐 */
+function wgs2gcj(lat, lng){
+  const PI = Math.PI, A = 6378245.0, EE = 0.00669342162296594323;
+  const tLat = (x, y) => {
+    let r = -100 + 2*x + 3*y + 0.2*y*y + 0.1*x*y + 0.2*Math.sqrt(Math.abs(x));
+    r += (20*Math.sin(6*x*PI) + 20*Math.sin(2*x*PI)) * 2/3;
+    r += (20*Math.sin(y*PI) + 40*Math.sin(y/3*PI)) * 2/3;
+    r += (160*Math.sin(y/12*PI) + 320*Math.sin(y*PI/30)) * 2/3;
+    return r;
+  };
+  const tLng = (x, y) => {
+    let r = 300 + x + 2*y + 0.1*x*x + 0.1*x*y + 0.1*Math.sqrt(Math.abs(x));
+    r += (20*Math.sin(6*x*PI) + 20*Math.sin(2*x*PI)) * 2/3;
+    r += (20*Math.sin(x*PI) + 40*Math.sin(x/3*PI)) * 2/3;
+    r += (150*Math.sin(x/12*PI) + 300*Math.sin(x/30*PI)) * 2/3;
+    return r;
+  };
+  let dLat = tLat(lng - 105, lat - 35);
+  let dLng = tLng(lng - 105, lat - 35);
+  const radLat = lat / 180 * PI;
+  let magic = Math.sin(radLat);
+  magic = 1 - EE * magic * magic;
+  const sqrtMagic = Math.sqrt(magic);
+  dLat = (dLat * 180) / ((A * (1 - EE)) / (magic * sqrtMagic) * PI);
+  dLng = (dLng * 180) / (A / sqrtMagic * Math.cos(radLat) * PI);
+  return [lat + dLat, lng + dLng];
+}
+
+const gcj = s => wgs2gcj(s.lat, s.lng);
+
+function initMap(){
+  const c = CITIES[state.city];
+  map = L.map('map', { zoomControl:false, minZoom:9, maxZoom:18 })
+          .setView(c.center, c.zoom);
+
+  L.control.zoom({ position:'bottomright' }).addTo(map);
+
+  const tiles = L.tileLayer(
+    'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',
+    { subdomains:['1','2','3','4'], maxZoom:18, attribution:'© 高德地图' }
+  );
+  tiles.on('tileerror', () => {
+    document.getElementById('mapnote').textContent = '底图加载失败，请检查网络后刷新';
+  });
+  tiles.addTo(map);
+
+  mkLayer = L.layerGroup().addTo(map);
+  rtLayer = L.layerGroup().addTo(map);
+  map.on('zoomend moveend', declutterLabels);
+
+  fitCity();
+}
+
+/* 视角覆盖当前城市的全部店铺 */
+function fitCity(){
+  if (!map) return;
+  const pts = STORES.filter(s => s.city === state.city).map(gcj);
+  map.fitBounds(L.latLngBounds(pts), { padding:[72, 72], maxZoom:15 });
+}
+
+function pinIcon(st, selIdx){
+  const active = selIdx >= 0;
+  return L.divIcon({
+    className:'', iconSize:[0,0], iconAnchor:[0,0],
+    html:`<div class="mki ${active ? 'sel' : ''}">
+      <div class="pin" style="background:${ratingColor(st.rating)}">${st.rating != null ? st.rating.toFixed(1) : '荐'}</div>
+      <div class="lbl">${st.short}</div>
+      ${active ? `<div class="badge">${selIdx === 0 ? 'A' : 'B'}</div>` : ''}
+    </div>`
+  });
+}
+
+function getPair(){
+  const sel = state.sel.map(byId).filter(Boolean);
+  if (sel.length !== 2 || sel[0].id === sel[1].id) return null;
+  return sel;
+}
+
+/* 步行路线：按真实路网计算（OSRM 公共实例的 foot profile） */
+const pinNodes = [];
+let routeCache = { key:null, data:null };
+let lastFitKey = null;
+
+async function loadWalkRoute(a, b, key){
+  let data = null;
+  try{
+    const url = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/' +
+      `${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 9000);
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+    const j = await res.json();
+    if (j.code === 'Ok' && j.routes && j.routes.length){
+      const r = j.routes[0];
+      data = {
+        mode:'real',
+        dist: r.distance,
+        minutes: Math.max(1, Math.round(r.duration / 60)),
+        pts: r.geometry.coordinates.map(([lng, lat]) => wgs2gcj(lat, lng))
+      };
+    }
+  } catch (e) { /* 网络异常时走估算兜底 */ }
+
+  if (routeCache.key !== key) return;
+  if (!data){
+    const walk = haversine(a, b) * 1.28;
+    data = { mode:'est', dist: walk, minutes: walkMin(walk), pts: [gcj(a), gcj(b)] };
+  }
+  routeCache.data = data;
+  renderMap();
+  renderRouteCard();
+}
+
+function drawRoute(pair){
+  const data = routeCache.data;
+  const line = data ? data.pts : [gcj(pair[0]), gcj(pair[1])];
+  L.polyline(line, { color:'#fffdf9', weight:11, opacity:.9, lineCap:'round', lineJoin:'round' }).addTo(rtLayer);
+  L.polyline(line, {
+    color:'#c0372c', weight:5, opacity:.95, lineCap:'round', lineJoin:'round',
+    dashArray:'11 7', className:'route-line'
+  }).addTo(rtLayer).bindTooltip(
+    data ? `${fmtDist(data.dist)} · ${data.minutes} 分钟` : '正在规划步行路线…',
+    { permanent:true, direction:'center', className:'dist-label', opacity:1 }
+  );
+}
+
+function fitPair(){
+  const pair = getPair();
+  if (!map || !pair || pair[0].city !== pair[1].city) return;
+  const key = pair[0].id + '>' + pair[1].id;
+  if (lastFitKey === key) return;
+  lastFitKey = key;
+  map.fitBounds(L.latLngBounds([gcj(pair[0]), gcj(pair[1])]), { padding:[110, 110], maxZoom:16 });
+}
+
+function renderMap(){
+  if (!map) return;
+
+  mkLayer.clearLayers();
+  pinNodes.length = 0;
+  STORES.filter(s => s.city === state.city).forEach(st => {
+    const selIdx = state.sel.indexOf(st.id);
+    const ll = gcj(st);
+    const m = L.marker(ll, {
+      icon: pinIcon(st, selIdx), keyboard:false, riseOnHover:true,
+      zIndexOffset: selIdx >= 0 ? 1000 : 0, title: st.name
+    }).on('click', () => toggleSelect(st.id)).addTo(mkLayer);
+    pinNodes.push({ ll, m, st });
+  });
+
+  rtLayer.clearLayers();
+  const pair = getPair();
+  if (!pair || pair[0].city !== pair[1].city){
+    routeCache = { key:null, data:null };
+    lastFitKey = null;
+  } else {
+    const key = pair[0].id + '>' + pair[1].id;
+    if (routeCache.key !== key){
+      routeCache = { key, data:null };
+      lastFitKey = null;
+      loadWalkRoute(pair[0], pair[1], key);
+    }
+    drawRoute(pair);
+    fitPair();
+  }
+  requestAnimationFrame(declutterLabels);
+}
+
+/* 店名标签按评分优先级避让，避免缩小时互相遮挡 */
+function declutterLabels(){
+  if (!map) return;
+  const order = pinNodes.slice().sort((a, b) => (b.st.rating ?? -1) - (a.st.rating ?? -1));
+  const taken = [];
+  order.forEach(({ ll, m, st }) => {
+    const el = m.getElement();
+    if (!el) return;
+    const lbl = el.querySelector('.lbl');
+    if (!lbl) return;
+    const p = map.latLngToContainerPoint(ll);
+    const w = st.short.length * 11.6 + 6, h = 15;
+    const r = { x1:p.x - w/2, x2:p.x + w/2, y1:p.y + 17, y2:p.y + 17 + h };
+    const hit = taken.some(t => !(r.x2 < t.x1 || r.x1 > t.x2 || r.y2 < t.y1 || r.y1 > t.y2));
+    lbl.style.display = hit ? 'none' : '';
+    if (!hit) taken.push(r);
+  });
+}
+
+/* =========================================================
+   详情 / 路线卡 / 提示
+   ========================================================= */
+function renderDetail(){
+  const el = document.getElementById('detail');
+  if (!state.sel.length || !state.detailOpen){ el.hidden = true; el.innerHTML = ''; return; }
+  const s = byId(state.sel[state.sel.length - 1]);
+  const open = isOpen(s.hours);
+  const selIdx = state.sel.indexOf(s.id);
+  const rated = s.rating != null;
+
+  const score = rated
+    ? `<div class="d-num">${s.rating.toFixed(1)}</div>
+       <div>${starsHTML(s.rating)}
+         <div class="d-score-sub">${s.reviews} 条点评 · 人均 ¥${s.price}</div>
+       </div>`
+    : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
+       <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`;
+
+  const hoursRow = rated
+    ? `<div class="d-row"><div class="k">营业时间</div>
+         <div class="v">${s.hours}<span class="open-tag ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</span></div></div>`
+    : `<div class="d-row"><div class="k">营业时间</div><div class="v">清单未标注，建议现场确认</div></div>`;
+
+  el.hidden = false;
+  el.innerHTML = `
+    <button class="d-close" data-act="close" title="关闭">×</button>
+    <div class="d-cat">${s.cat}${selIdx >= 0 ? ` · 路线${selIdx === 0 ? '起点 A' : '终点 B'}` : ''}</div>
+    <div class="d-name">${s.name}</div>
+    <div class="d-branch">${s.branch || '（无分店标注）'} · ${s.city}</div>
+    <div class="d-score">${score}</div>
+    <div class="d-rows">
+      ${hoursRow}
+      <div class="d-row"><div class="k">所在商圈</div><div class="v">${s.area}</div></div>
+      <div class="d-row"><div class="k">评价标签</div><div class="v"><div class="chips">${s.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div></div></div>
+      <div class="d-row"><div class="k">推荐菜</div><div class="v"><div class="chips">${s.dishes.map(t => `<span class="chip dish">${t}</span>`).join('')}</div></div></div>
+    </div>
+    <div class="d-note">${s.note}</div>
+    <div class="d-actions">
+      <button data-act="start">从这家出发</button>
+      <button class="ghost" data-act="clear">清除选择</button>
+    </div>
+    <a class="d-dp" href="https://m.dianping.com/search/keyword/0/0_${encodeURIComponent(s.name)}"
+       target="_blank" rel="noopener">在大众点评查看这家店 →</a>`;
+}
+
+function renderRouteCard(){
+  const el = document.getElementById('routecard');
+  const pair = getPair();
+  if (!pair){
+    el.hidden = true; el.innerHTML = ''; return;
+  }
+  const [a, b] = pair;
+  const cross = a.city !== b.city;
+  const straight = haversine(a, b);
+  const data = !cross && routeCache.key === a.id + '>' + b.id ? routeCache.data : null;
+
+  const m1 = cross ? `${(straight/1000).toFixed(1)} 公里` : (data ? fmtDist(data.dist) : '…');
+  const m2 = cross ? '—' : (data ? data.minutes : '…');
+  const m3 = cross ? '跨城' : (data ? (data.mode === 'real' ? '沿街' : '估算') : '…');
+  const s1 = cross ? '直线距离' : '步行距离';
+  const s2 = cross ? '暂不支持' : '分钟';
+  const s3 = cross ? '建议高铁/大巴'
+           : data ? (data.mode === 'real' ? '真实路网' : '直线×1.28')
+           : '规划中';
+
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="rc-top"><span>${cross ? '跨城路线' : '步行路线'}</span><button data-act="clear" title="清除">×</button></div>
+    <div class="rc-stops">
+      <div class="stop"><span class="b">A</span><span class="n">${a.name}</span><span class="a">${a.area}</span></div>
+      <div class="rc-dash"></div>
+      <div class="stop b2"><span class="b">B</span><span class="n">${b.name}</span><span class="a">${b.area}</span></div>
+    </div>
+    <div class="rc-metrics">
+      <div><b>${m1}</b><span>${s1}</span></div>
+      <div><b>${m2}</b><span>${s2}</span></div>
+      <div><b>${m3}</b><span>${s3}</span></div>
+    </div>
+    ${cross ? `<div class="rc-warn">两地分属 ${a.city} 与 ${b.city}，直线约 ${(straight/1000).toFixed(1)} 公里，步行不合适；建议打车或乘高铁/城际大巴，约 40–60 分钟车程。</div>` : ''}
+    ${!cross && data && data.mode === 'est' ? `<div class="rc-warn">步行路径服务暂时不可用，当前为直线距离 ×1.28 的估算值，仅供参考。</div>` : ''}
+    <div class="rc-actions">
+      <button data-act="swap">交换起终点</button>
+      <button data-act="clear2">清除路线</button>
+    </div>`;
+}
+
+function renderHint(){
+  const el = document.getElementById('hint');
+  const sel = state.sel.map(byId).filter(Boolean);
+  if (sel.length === 0){
+    el.style.display = 'flex';
+    el.innerHTML = '点击店铺查看点评详情 · 再点第二家规划步行路线';
+  } else if (sel.length === 1){
+    el.style.display = 'flex';
+    el.innerHTML = `已选 <b>A · ${sel[0].short}</b>，再点一家即可规划步行路线`;
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function renderAll(){
+  renderTabs(); renderStats(); renderList(); renderMap();
+  renderDetail(); renderRouteCard(); renderHint();
+}
+
+/* =========================================================
+   交互
+   ========================================================= */
+function toggleSelect(id){
+  const i = state.sel.indexOf(id);
+  if (i >= 0){ state.sel.splice(i, 1); }
+  else {
+    state.sel.push(id);
+    if (state.sel.length > 2) state.sel.shift();
+  }
+  state.detailOpen = state.sel.length > 0;
+  renderAll();
+}
+
+document.getElementById('cityTabs').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-city]');
+  if (!btn) return;
+  state.city = btn.dataset.city;
+  state.sel = [];
+  renderAll();
+  fitCity();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  state.q = e.target.value;
+  renderList();
+});
+
+document.getElementById('list').addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if (card) toggleSelect(card.dataset.id);
+});
+
+document.getElementById('detail').addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  if (act === 'close'){ state.detailOpen = false; renderAll(); }
+  if (act === 'clear'){ state.sel = []; state.detailOpen = false; renderAll(); }
+  if (act === 'start'){
+    const last = state.sel[state.sel.length - 1];
+    state.sel = [last];
+    state.detailOpen = true;
+    renderAll();
+  }
+});
+
+document.getElementById('routecard').addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  if (btn.dataset.act === 'swap') state.sel.reverse();
+  if (btn.dataset.act === 'clear' || btn.dataset.act === 'clear2'){
+    state.sel = []; state.detailOpen = false;
+  }
+  renderAll();
+});
+
+/* 尺寸变化时同步地图尺寸（详情面板展开会让地图变窄） */
+if (window.ResizeObserver){
+  new ResizeObserver(() => { if (map) map.invalidateSize(); })
+    .observe(document.getElementById('mapcol'));
+}
+window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.sel.length){ state.sel = []; renderAll(); }
+});
+
+initMap();
+renderAll();
+</script>
+</body>
+</html>
