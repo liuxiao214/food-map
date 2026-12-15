@@ -316,14 +316,14 @@
     <div class="list" id="list"></div>
     <div class="foot">
       评分、点评数、人均整理自大众点评收藏截图；营业时间为整理参考值，出行前请再次确认。<br/>
-      带「清单推荐」的店铺来自攻略清单，暂无点评数据；店铺坐标为商圈近似点，步行距离由公开路网步行路径计算。
+      带「清单推荐」的店铺来自攻略清单，暂无点评数据；坐标经高德 POI 检索校正，标注「商圈定位」的为街区近似。
     </div>
   </aside>
 
   <section class="mapwrap">
     <div class="mapcol" id="mapcol">
       <div id="map"></div>
-      <div class="mapnote" id="mapnote">底图 © 高德地图 · 坐标为商圈近似点</div>
+      <div class="mapnote" id="mapnote">底图 © 高德地图 · 坐标经高德 POI 校正</div>
       <div class="hint" id="hint">点击店铺查看点评详情 · 再点第二家规划步行路线</div>
       <div class="routecard" id="routecard" hidden></div>
     </div>
@@ -340,49 +340,49 @@ const STORES = [
   /* ---------------- 潮州 ---------------- */
   {id:'cz1', city:'潮州', name:'豆發咘咘·潮汕传统甜食', branch:'古城开元店', short:'豆發咘咘',
    rating:4.1, reviews:1493, price:18, cat:'甜品', area:'牌坊街城区',
-   lng:116.6228, lat:23.6572, hours:'10:00–23:00',
+   lng:116.643391, lat:23.665912, addr:'牌坊街·开元片区（商圈定位）', hours:'10:00–23:00',
    tags:['收录5年','免费停车','可带宠物','复古风格','免费Wi-Fi'],
    dishes:['豆花甜汤','草粿','鸭母捻'],
    note:'开在古城牌坊街里，逛完开元寺、广济桥顺路歇脚，甜汤偏传统口味。'},
 
   {id:'cz2', city:'潮州', name:'阿荣砂锅粥', branch:'永护路店', short:'阿荣砂锅粥',
    rating:4.4, reviews:17372, price:86, cat:'潮汕菜', area:'新桥路 · 三利街',
-   lng:116.6172, lat:23.6598, hours:'11:00–02:00',
+   lng:116.632399, lat:23.666886, addr:'永护路13号', hours:'11:00–02:00',
    tags:['2026年上榜餐厅','收录12年','有包厢','有大桌','付费停车'],
    dishes:['砂锅粥','卤味拼盘','生腌血蚶','炒薄壳'],
    note:'夜宵排档型，砂锅粥现点现煲，晚上十点后依然满座，建议错峰。'},
 
   {id:'cz3', city:'潮州', name:'谢怀亮芝麻茶', branch:'', short:'谢怀亮芝麻茶',
    rating:4.1, reviews:5138, price:12, cat:'快餐简餐', area:'牌坊街城区',
-   lng:116.6252, lat:23.6552, hours:'09:00–21:30',
+   lng:116.640232, lat:23.677305, addr:'北园路体委综合楼3号门市', hours:'09:00–21:30',
    tags:['牌坊街小吃快餐热门榜第3名','收录12年','免费停车'],
    dishes:['芝麻茶','花生茶','油条','芝麻糊'],
    note:'老字号茶饮小吃，芝麻茶配油条是本地人的经典搭配，人均十元出头。'},
 
   {id:'cz4', city:'潮州', name:'林伯菜头粿', branch:'', short:'林伯菜头粿',
    rating:4.1, reviews:131, price:18, cat:'小吃快餐', area:'浮洋商圈（潮安区）',
-   lng:116.5965, lat:23.6285, hours:'16:00–00:30',
+   lng:116.602423, lat:23.586726, addr:'浮云路与276乡道交叉口', hours:'16:00–00:30',
    tags:['浮洋商圈小吃快餐热门榜第1名','收录9年'],
    dishes:['菜头粿','牛肉蚝蛋饺','蚝烙'],
    note:'下午四点才开门，去早了没得吃；菜头粿现煎，锅气足。'},
 
   {id:'cz5', city:'潮州', name:'崇姐特色花生豆浆', branch:'', short:'崇姐豆浆',
    rating:4.4, reviews:167, price:10, cat:'饮品', area:'湘桥区',
-   lng:116.6288, lat:23.6606, hours:'06:30–11:30',
+   lng:116.629831, lat:23.668882, addr:'春光蔡厝尾巷8-20号', hours:'06:30–11:30',
    tags:['有宝宝椅','老洋房','早餐档'],
    dishes:['花生豆浆','现磨豆浆','油条'],
    note:'早餐档，卖完就收摊；花生豆浆浓稠，配油条最稳。'},
 
   {id:'cz6', city:'潮州', name:'1989肠粉', branch:'', short:'1989肠粉',
    rating:3.9, reviews:282, price:12, cat:'粤式茶点', area:'潮枫路',
-   lng:116.6092, lat:23.6652, hours:'06:00–14:00',
+   lng:116.616137, lat:23.667249, addr:'潮枫路一带（商圈定位）', hours:'06:00–14:00',
    tags:['收录11年'],
    dishes:['潮式肠粉','猪肉肠粉','牛肉肠粉'],
    note:'早餐肠粉店，米浆现蒸，酱汁偏甜，本地人日常早点。'},
 
   {id:'cz7', city:'潮州', name:'亚炒鱼饭', branch:'西新花苑店', short:'亚炒鱼饭',
    rating:4.8, reviews:1120, price:47, cat:'潮汕菜', area:'新桥路 · 三利街',
-   lng:116.6152, lat:23.6618, hours:'11:00–20:30',
+   lng:116.635185, lat:23.663779, addr:'西新路西新花苑', hours:'11:00–20:30',
    tags:['新桥路潮粤菜好评榜第1名','收录6年','免费停车'],
    dishes:['鱼饭','炒薄壳','蚝烙','冻蟹'],
    note:'清单里评分最高的一家（4.8），主打鱼饭与打冷，午市人多，建议早点到。',
@@ -390,14 +390,14 @@ const STORES = [
 
   {id:'cz8', city:'潮州', name:'非遗·十八曲鱼饺', branch:'电信店', short:'十八曲鱼饺',
    rating:4.0, reviews:55, price:32, cat:'快餐简餐', area:'绿榕北路',
-   lng:116.6212, lat:23.6708, hours:'09:30–20:00',
+   lng:116.644275, lat:23.668852, addr:'义安路44号', hours:'09:30–20:00',
    tags:['绿榕北路小吃快餐热门榜第4名','付费停车','小清新风格'],
    dishes:['十八曲鱼饺','鱼丸汤','鱼面'],
    note:'非遗手艺的鱼饺，皮薄弹牙，汤底清甜，适合当下午小吃。'},
 
   {id:'cz9', city:'潮州', name:'官塘兄弟·潮汕牛肉店', branch:'枫春路店', short:'官塘兄弟',
    rating:4.7, reviews:6214, price:88, cat:'潮汕牛肉火锅', area:'人民广场',
-   lng:116.6312, lat:23.6634, hours:'10:30–02:00',
+   lng:116.626536, lat:23.658549, addr:'枫春路工业区综合楼首层', hours:'10:30–02:00',
    tags:['潮州火锅销量榜第1名','免费停车','有宝宝椅','可预订','无包厢'],
    dishes:['雪花','三花趾','吊龙','匙仁','手打牛肉丸'],
    note:'清单里点名要吃的店，部位齐全，雪花和三花趾通常最早卖完，晚到要碰运气。',
@@ -406,7 +406,7 @@ const STORES = [
   /* ---------------- 汕头 ---------------- */
   {id:'st1', city:'汕头', name:'桥头鲜烤', branch:'', short:'桥头鲜烤',
    rating:4.0, reviews:100, price:72, cat:'烤串', area:'广厦新城',
-   lng:116.7050, lat:23.3760, hours:'17:00–02:00',
+   lng:116.696765, lat:23.392300, addr:'广厦新城塑料九厂西南门旁', hours:'17:00–02:00',
    tags:['广厦新城烧烤烤串好评榜第6名','可带宠物','可预订','无包厢'],
    dishes:['鲜烤牛肉','烤生蚝','烤鸡翅'],
    note:'夜宵烧烤档，牛肉现切现烤，适合晚上宵夜配啤酒。',
@@ -414,56 +414,56 @@ const STORES = [
 
   {id:'st2', city:'汕头', name:'纪德来甜汤', branch:'金墩店', short:'纪德来甜汤',
    rating:4.4, reviews:7678, price:24, cat:'甜品', area:'广厦新城',
-   lng:116.7092, lat:23.3730, hours:'10:30–23:30',
+   lng:116.708574, lat:23.388432, addr:'华山北路19号', hours:'10:30–23:30',
    tags:['汕头面包蛋糕甜品热门榜第1名','可带宠物','复古风格'],
    dishes:['芝麻奶冰','芋头西米露','甜汤'],
    note:'老牌甜汤店，芝麻奶冰和芋头西米露是招牌，夏天来一碗很解腻。'},
 
   {id:'st3', city:'汕头', name:'金口福牛肉·潮汕牛腩饭·牛肉蟹皇面', branch:'丹霞店', short:'金口福牛肉',
    rating:4.4, reviews:934, price:28, cat:'快餐简餐', area:'万象城 · 苏宁广场',
-   lng:116.7152, lat:23.3625, hours:'10:30–21:30',
+   lng:116.714686, lat:23.365702, addr:'丹霞庄西区22座110房', hours:'10:30–21:30',
    tags:['汕头小吃快餐好评榜第1名','收录5年','有大桌','付费停车'],
    dishes:['双拼饭','湿炒牛肉粿','牛肉蟹皇面'],
    note:'清单里写的双拼饭 + 湿炒牛肉粿，人均不到三十，性价比很高，逛商场顺路。'},
 
   {id:'st4', city:'汕头', name:'志成蚝烙', branch:'指南里小区店', short:'志成蚝烙',
    rating:3.9, reviews:110, price:18, cat:'潮汕菜', area:'中山公园',
-   lng:116.6815, lat:23.3610, hours:'11:00–21:00',
+   lng:116.673762, lat:23.359445, addr:'中山路2号901指南里小区', hours:'11:00–21:00',
    tags:['中山公园潮汕菜热门榜第2名','收录10年'],
    dishes:['蚝烙','炒粿条','蚝爽'],
    note:'社区小店，蚝烙外脆内嫩，薯粉比例调得刚好，逛中山公园时顺路。'},
 
   {id:'st5', city:'汕头', name:'细姨甜汤', branch:'珠江店', short:'细姨甜汤',
    rating:4.0, reviews:2564, price:17, cat:'甜品', area:'珠江路食街',
-   lng:116.7072, lat:23.3655, hours:'11:00–23:30',
+   lng:116.728006, lat:23.379180, addr:'珠江路五号之5号', hours:'11:00–23:30',
    tags:['珠江路食街甜品热门榜第1名','收录10年','复古风格'],
    dishes:['甜汤','芋泥','清心丸'],
    note:'珠江路食街的老甜汤铺，和旁边小吴肠粉可以一次打卡两家。'},
 
   {id:'st6', city:'汕头', name:'潮禧记炸鸡翅×细姨甜汤', branch:'龙眼南路店', short:'潮禧记炸鸡翅',
    rating:3.8, reviews:1171, price:19, cat:'快餐简餐', area:'龙眼南路',
-   lng:116.7005, lat:23.3590, hours:'14:00–01:00',
+   lng:116.706270, lat:23.365108, addr:'龙眼南路一带（商圈定位）', hours:'14:00–01:00',
    tags:['收录4年','炸鸡翅','甜汤'],
    dishes:['炸鸡翅','甜汤'],
    note:'炸鸡翅 + 甜汤的组合店，下午才开门，适合当下午茶或夜宵。'},
 
   {id:'st7', city:'汕头', name:'杏花吴记牛肉火锅', branch:'', short:'杏花吴记',
    rating:4.7, reviews:55067, price:106, cat:'潮汕牛肉火锅', area:'杏花美食街',
-   lng:116.6892, lat:23.3692, hours:'10:30–02:00',
+   lng:116.679925, lat:23.374149, addr:'杏花路美食街（商圈定位）', hours:'10:30–02:00',
    tags:['2026年上榜餐厅','收录10年','有包厢','有大桌','付费停车'],
    dishes:['五花趾','吊龙','匙柄','牛筋丸'],
    note:'清单上的重头戏，5.5 万条点评、4.7 分，杏花美食街排队王，建议提前取号。'},
 
   {id:'st8', city:'汕头', name:'小吴肠粉', branch:'珠江分店', short:'小吴肠粉',
    rating:4.3, reviews:1217, price:14, cat:'快餐简餐', area:'珠江路食街',
-   lng:116.7086, lat:23.3672, hours:'06:30–13:30',
+   lng:116.727630, lat:23.379065, addr:'珠江路6号绿茵庄12-14幢110', hours:'06:30–13:30',
    tags:['珠江路食街小吃快餐热门榜第4名','收录6年'],
    dishes:['肠粉','猪肉肠粉','牛肉肠粉'],
    note:'只做到午后一点半的早餐肠粉，米浆薄、酱汁香，早上去最合适。'},
 
   {id:'st9', city:'汕头', name:'郑三喜·正宗潮州官塘鱼生虾生', branch:'', short:'郑三喜鱼生',
    rating:4.4, reviews:2776, price:104, cat:'潮汕菜', area:'龙眼南路',
-   lng:116.7020, lat:23.3572, hours:'16:00–02:00',
+   lng:116.708627, lat:23.365934, addr:'菊园32栋102房', hours:'16:00–02:00',
    tags:['龙眼南路潮汕菜口味榜第9名','收录10年','有大桌','免费停车'],
    dishes:['鱼生','虾生','生腌膏蟹'],
    note:'鱼生虾生专门店，晚餐与夜宵时段营业，配蒜片、花生和酱料一起吃。'},
@@ -471,91 +471,91 @@ const STORES = [
   /* ---- 攻略清单里点名、收藏列表中未出现的店（无点评数据） ---- */
   {id:'czL1', city:'潮州', name:'海石花甜品', branch:'', short:'海石花',
    rating:null, rank:3, cat:'甜品', area:'牌坊街城区',
-   lng:116.6206, lat:23.6585, hours:null,
+   lng:116.636341, lat:23.655984, addr:'南较路53-55号', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['海石花','石花膏'],
    note:'清单里标了三个👍的消暑甜品，古城逛热了来一碗。'},
 
   {id:'czL2', city:'潮州', name:'腐乳炸鸡', branch:'', short:'腐乳炸鸡',
    rating:null, rank:3, cat:'小吃', area:'牌坊街城区',
-   lng:116.6239, lat:23.6562, hours:null,
+   lng:116.643624, lat:23.665947, addr:'义安路217号', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['腐乳炸鸡'],
    note:'清单三个👍，潮式腐乳腌过再炸，咸香下酒。'},
 
   {id:'czL3', city:'潮州', name:'炒冰', branch:'', short:'炒冰',
    rating:null, rank:3, cat:'甜品', area:'牌坊街城区',
-   lng:116.6221, lat:23.6601, hours:null,
+   lng:116.619814, lat:23.665836, addr:'陈桥十亩卫生局宿舍楼下', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['炒冰','水果炒冰'],
    note:'清单三个👍，铁板现炒的水果冰，天气热的时候要排队。'},
 
   {id:'czL4', city:'潮州', name:'雷记粿条面肠粉', branch:'', short:'雷记粿条面',
    rating:null, rank:3, cat:'小吃快餐', area:'湘桥区',
-   lng:116.6193, lat:23.6642, hours:null,
+   lng:116.642888, lat:23.658252, addr:'太平路679号韩滨园一幢9号铺', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['粿条面','肠粉'],
    note:'清单三个👍，粿条面和肠粉一起卖，早餐夜宵都能吃到。'},
 
   {id:'stL1', city:'汕头', name:'晶华鱼丸', branch:'丽晶丸店', short:'晶华鱼丸',
    rating:null, rank:3, cat:'潮汕小吃', area:'金平区',
-   lng:116.6958, lat:23.3662, hours:null,
+   lng:116.715279, lat:23.388967, addr:'科技东路10号超声科技大厦B座', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['鱼丸','鱼册'],
    note:'清单三个👍，手工鱼丸弹牙，汤底清。'},
 
   {id:'stL2', city:'汕头', name:'普宁熟地蟹·炒饭', branch:'', short:'熟地蟹炒饭',
    rating:null, rank:3, cat:'潮汕菜', area:'金平区',
-   lng:116.6935, lat:23.3638, hours:null,
+   lng:116.676534, lat:23.360658, addr:'小公园片区（商圈定位）', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['熟地蟹','炒饭'],
    note:'清单三个👍，熟地蟹配炒饭，重口味的下饭菜。'},
 
   {id:'stL3', city:'汕头', name:'老尾白粥', branch:'', short:'老尾白粥',
    rating:null, rank:2, cat:'潮汕菜', area:'金平区',
-   lng:116.6872, lat:23.3649, hours:null,
+   lng:116.688007, lat:23.369435, addr:'金平区（商圈定位）', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['白粥','杂咸'],
    note:'清单两个👍，夜宵白粥配杂咸，汕头人的深夜标配。'},
 
   {id:'stL4', city:'汕头', name:'隆江猪脚饭', branch:'', short:'隆江猪脚饭',
    rating:null, rank:1, cat:'快餐简餐', area:'金平区',
-   lng:116.6985, lat:23.3629, hours:null,
+   lng:116.699483, lat:23.367417, addr:'金平区（商圈定位）', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['猪脚饭'],
    note:'清单里的一个👍，卤猪脚配白饭，便宜管饱。'},
 
   {id:'stL5', city:'汕头', name:'反沙芋头', branch:'', short:'反沙芋头',
    rating:null, rank:1, cat:'甜品', area:'金平区',
-   lng:116.7001, lat:23.3653, hours:null,
+   lng:116.700980, lat:23.369814, addr:'金平区（商圈定位）', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['反沙芋头'],
    note:'清单一个👍，糖霜裹芋条，现做才脆。'},
 
   {id:'stL6', city:'汕头', name:'老胡甜汤', branch:'番薯甜汤', short:'老胡甜汤',
    rating:null, rank:2, cat:'甜品', area:'金平区',
-   lng:116.6905, lat:23.3661, hours:null,
+   lng:116.705788, lat:23.363820, addr:'梅园3栋102房', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['番薯甜汤'],
    note:'清单特别写了番薯甜汤，冬天喝一碗很暖。'},
 
   {id:'stL7', city:'汕头', name:'行运龙凤茶楼', branch:'早茶', short:'行运龙凤',
    rating:null, rank:2, cat:'粤式早茶', area:'金平区',
-   lng:116.7043, lat:23.3692, hours:null,
+   lng:116.738204, lat:23.375353, addr:'珠池路59号清华熙园10栋401', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['早茶','虾饺','凤爪'],
    note:'清单两个👍，想喝早茶时可以排进早上的一站。'},
 
   {id:'stL8', city:'汕头', name:'乐果甜心', branch:'冰饮', short:'乐果甜心',
    rating:null, rank:2, cat:'饮品', area:'金平区',
-   lng:116.7064, lat:23.3636, hours:null,
+   lng:116.725165, lat:23.363854, addr:'庄东区57栋114号', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['水果冰','鲜榨果汁'],
    note:'清单两个👍，鲜果冰饮，吃完火锅解辣用。'},
 
   {id:'stL9', city:'汕头', name:'东市凯兴白粥', branch:'生腌', short:'凯兴白粥',
    rating:null, rank:2, cat:'潮汕菜', area:'金平区',
-   lng:116.6856, lat:23.3673, hours:null,
+   lng:116.686510, lat:23.371837, addr:'金平区（商圈定位）', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['白粥','生腌'],
    note:'清单两个👍，白粥配生腌，注意生腌量力而行。'},
 
   {id:'stL10', city:'汕头', name:'甘草水果', branch:'', short:'甘草水果',
    rating:null, rank:3, cat:'小吃', area:'金平区',
-   lng:116.6992, lat:23.3617, hours:null,
+   lng:116.699982, lat:23.366116, addr:'金平区（商圈定位）', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['甘草水果'],
    note:'清单三个👍，甘草水泡的现切水果，边走边吃。'},
 
   {id:'stL11', city:'汕头', name:'二马路杯杯鲜', branch:'饮品', short:'杯杯鲜',
    rating:null, rank:2, cat:'饮品', area:'金平区',
-   lng:116.7031, lat:23.3644, hours:null,
+   lng:116.703974, lat:23.368610, addr:'金平区（商圈定位）', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['鲜榨果汁'],
    note:'清单两个👍，老市区一带的鲜榨果汁档。'}
 ];
@@ -884,6 +884,7 @@ function renderDetail(){
     <div class="d-score">${score}</div>
     <div class="d-rows">
       ${hoursRow}
+      <div class="d-row"><div class="k">地址</div><div class="v">${s.addr || s.area}</div></div>
       <div class="d-row"><div class="k">所在商圈</div><div class="v">${s.area}</div></div>
       <div class="d-row"><div class="k">评价标签</div><div class="v"><div class="chips">${s.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div></div></div>
       <div class="d-row"><div class="k">推荐菜</div><div class="v"><div class="chips">${s.dishes.map(t => `<span class="chip dish">${t}</span>`).join('')}</div></div></div>
