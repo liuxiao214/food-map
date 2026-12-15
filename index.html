@@ -65,7 +65,8 @@
     display:flex;flex-direction:column;min-height:0;
     background:#fbf7ef;border-right:1px solid var(--line);
   }
-  .search{margin:14px 14px 6px;position:relative}
+  .search{margin:14px 14px 6px;display:flex;align-items:center;gap:8px}
+  .search .box{position:relative;flex:1;min-width:0}
   .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.45}
   .search input{
     width:100%;padding:11px 14px 11px 36px;border-radius:12px;border:1px solid var(--line);
@@ -280,6 +281,104 @@
   }
   .d-dp:hover{background:#fff2e2;border-color:#d9a96f;color:var(--red)}
 
+  /* ---------- 添加店铺 / 分享 ---------- */
+  .addmini{
+    width:42px;height:42px;flex:none;border:0;border-radius:12px;cursor:pointer;
+    background:linear-gradient(140deg,#c0372c,#e2913f);color:#fff;font-size:20px;line-height:1;
+    box-shadow:0 6px 14px rgba(192,55,44,.26);transition:.18s
+  }
+  .addmini:hover{transform:translateY(-1px);box-shadow:0 9px 18px rgba(192,55,44,.34)}
+  .minebar{
+    display:flex;align-items:center;gap:8px;margin:0 14px 8px;padding:9px 11px;
+    border:1px dashed #dcc9ae;border-radius:12px;background:#fffaf2;font-size:11.5px;color:var(--ink2)
+  }
+  .minebar span{flex:1;min-width:0;line-height:1.5}
+  .minebar b{color:var(--red)}
+  .minebar button{
+    border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:11.5px;
+    padding:5px 10px;border-radius:9px;cursor:pointer;white-space:nowrap;flex:none
+  }
+  .minebar button:hover{border-color:#d8b98e;color:var(--red)}
+  .pill.mine{background:#eceffb;color:#4b5bab}
+  .utag{
+    background:#eceffb;color:#4b5bab;font-size:10.5px;font-weight:700;
+    padding:2px 6px;border-radius:6px;letter-spacing:.2px
+  }
+  .ov{
+    position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+    padding:18px;background:rgba(32,25,18,.46);backdrop-filter:blur(4px)
+  }
+  .ov.on{display:flex}
+  .sheet{
+    width:430px;max-width:100%;max-height:88dvh;overflow-y:auto;background:var(--paper);
+    border-radius:18px;padding:18px;box-shadow:0 26px 64px rgba(20,14,8,.34);
+    animation:rise2 .22s ease both;position:relative
+  }
+  .sheet h3{margin:0 0 4px;font-size:15.5px;letter-spacing:.3px;padding-right:28px}
+  .sheet .sub{font-size:11.5px;color:var(--ink3);line-height:1.65;margin-bottom:14px}
+  .sheet .x{
+    position:absolute;right:12px;top:12px;width:26px;height:26px;border-radius:50%;
+    border:1px solid var(--line);background:#fff;color:var(--ink3);cursor:pointer;font-size:15px;line-height:1
+  }
+  .sheet .x:hover{color:var(--red);border-color:#e3c3a8}
+  .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .f{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .f.wide{grid-column:1 / -1}
+  .f label{font-size:11px;color:var(--ink3);letter-spacing:.2px}
+  .f input,.f textarea{
+    width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;
+    font-size:12.5px;font-family:inherit;color:var(--ink);outline:none;transition:.18s
+  }
+  .f input:focus,.f textarea:focus{border-color:#d8b98e;box-shadow:0 0 0 3px rgba(226,145,63,.13)}
+  .f textarea{resize:vertical;min-height:58px;line-height:1.6}
+  .seg{display:flex;gap:6px}
+  .seg button{
+    flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff;
+    font-size:12.5px;color:var(--ink2);cursor:pointer;transition:.16s
+  }
+  .seg button.on{background:#fff4e8;border-color:#e0a058;color:var(--red);font-weight:700}
+  .pickrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pickrow .ll{font-size:11.5px;color:var(--ink2);font-family:ui-monospace,Menlo,monospace}
+  .pickbtn{
+    border:1px solid #dcc9ae;background:#fffaf2;color:#a8763a;font-size:12px;
+    padding:7px 12px;border-radius:10px;cursor:pointer;transition:.16s
+  }
+  .pickbtn:hover{border-color:#d8a25e;color:var(--red);background:#fff4e6}
+  .f-err{color:var(--red);font-size:11.5px;line-height:1.6;margin-top:10px}
+  .f-err:empty{display:none}
+  .sheet-actions{display:flex;gap:8px;margin-top:16px}
+  .sheet-actions button{
+    flex:1;padding:11px;border-radius:12px;border:0;background:var(--red);color:#fff;
+    font-size:13px;font-weight:650;cursor:pointer;box-shadow:0 8px 18px rgba(192,55,44,.2)
+  }
+  .sheet-actions button.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);box-shadow:none;font-weight:500}
+  .linkbox{
+    width:100%;height:74px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
+    background:#fbf7ef;font-size:11px;font-family:ui-monospace,Menlo,monospace;color:var(--ink2);
+    resize:none;outline:none;margin-bottom:10px;word-break:break-all;line-height:1.55
+  }
+  .share-list{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-height:132px;overflow-y:auto}
+  .share-list li{font-size:12px;color:var(--ink);display:flex;gap:6px;align-items:baseline}
+  .share-list li i{font-style:normal;color:var(--teal);font-size:11px;flex:none}
+  .pickbar{
+    position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:7;display:none;
+    align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;
+    background:rgba(43,38,32,.92);color:#fff5e8;font-size:12.5px;box-shadow:0 12px 28px rgba(0,0,0,.24)
+  }
+  .pickbar.on{display:flex}
+  .pickbar button{
+    border:0;border-radius:9px;padding:7px 12px;font-size:12px;cursor:pointer;
+    background:var(--orange);color:#fff;font-weight:650
+  }
+  .pickbar button.ghost{background:transparent;color:#e8d9c6;border:1px solid rgba(255,255,255,.28);font-weight:400}
+  .toast{
+    position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:300;
+    background:rgba(43,38,32,.92);color:#fff5e8;font-size:12.5px;padding:9px 16px;border-radius:20px;
+    box-shadow:0 10px 24px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.24s;
+    max-width:calc(100% - 32px);text-align:center;line-height:1.5
+  }
+  .toast.on{opacity:1;top:84px}
+
   /* ---------- 响应式 ---------- */
   @media (max-width:960px){
     main{grid-template-columns:1fr;grid-template-rows:none;height:auto;overflow:visible}
@@ -305,6 +404,12 @@
     .topbar{padding:10px 14px;gap:10px}
     .brand p{display:none}
   }
+  @media (max-width:560px){
+    .f-grid{grid-template-columns:1fr}
+    .sheet{max-height:92dvh}
+    .pickbar{left:12px;right:12px;transform:none;bottom:12px}
+    .minebar{margin:0 10px 8px}
+  }
 </style>
 </head>
 <body>
@@ -322,15 +427,20 @@
 <main>
   <aside class="sidebar">
     <div class="search">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
-      </svg>
-      <input id="search" type="search" placeholder="搜索店名 / 品类 / 商圈…" autocomplete="off" />
+      <div class="box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input id="search" type="search" placeholder="搜索店名 / 品类 / 商圈…" autocomplete="off" />
+      </div>
+      <button class="addmini" id="addShop" title="添加一家店">＋</button>
     </div>
+    <div class="minebar" id="minebar" hidden></div>
     <div class="list" id="list"></div>
     <div class="foot">
       评分、点评数、人均整理自大众点评收藏截图；营业时间为整理参考值，出行前请再次确认。<br/>
-      带「高德 x.x」的店铺来自攻略清单，评分与营业时间取自高德地图；坐标经高德 POI 检索校正，标注「商圈定位」的为街区近似。
+      带「高德 x.x」的店铺来自攻略清单，评分与营业时间取自高德地图；坐标经高德 POI 检索校正，标注「商圈定位」的为街区近似。<br/>
+      「网友添加」的店保存在你自己的浏览器里，点「分享」生成链接发给朋友，对方打开即可并入地图。
     </div>
   </aside>
 
@@ -340,11 +450,18 @@
       <div class="mapnote" id="mapnote">底图 © 高德地图 · 坐标经高德 POI 校正</div>
       <div class="hint" id="hint">点击店铺查看点评详情 · 再点第二家规划步行路线</div>
       <div class="routecard" id="routecard" hidden></div>
+      <div class="pickbar" id="pickbar">
+        <span id="picktext">在地图上点击店铺位置，图钉可拖动微调</span>
+        <button id="pickOk" hidden>用这个位置</button>
+        <button class="ghost" id="pickCancel">取消</button>
+      </div>
     </div>
     <aside class="detail" id="detail" hidden></aside>
   </section>
 </main>
 
+<div class="ov" id="ov"></div>
+<div class="toast" id="toast"></div>
 <div id="lightbox"><img alt="门头照片" /></div>
 <script>
 /* =========================================================
@@ -584,7 +701,87 @@ const CITIES = {
    状态与工具
    ========================================================= */
 const state = { city:'潮州', sel:[], q:'', detailOpen:false };
-const byId = id => STORES.find(s => s.id === id);
+
+/* =========================================================
+   网友添加的店铺：存本地 localStorage，用分享链接同步给别人
+   ========================================================= */
+const MINE_KEY = 'chaoshan_foodmap_mine_v1';
+let MINE = [];        // 本机新增的店铺
+let SHOPS = [];       // 内置 33 家 + 新增，渲染统一走这个
+let editingId = null; // 正在编辑的网友店 id
+let draft = {};       // 选点途中暂存的表单值
+let pickLL = null;    // 表单选中的坐标（WGS84 [lng,lat]）
+let pendingImport = null;
+let picking = false;
+
+const byId = id => SHOPS.find(s => s.id === id);
+
+/* 新增店铺统一补齐字段，保证渲染函数拿到完整结构 */
+function normUser(s){
+  const name = String(s.name || '').trim() || '未命名店铺';
+  const rating = Number(s.rating) || 0;
+  const price = Number(s.price) || 0;
+  return {
+    id: s.id || ('u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+    city: s.city === '汕头' ? '汕头' : '潮州',
+    name,
+    branch: s.branch || '',
+    short: (s.short || name).slice(0, 6),
+    rating: rating > 0 ? Math.min(5, rating) : null,
+    rank: 0,
+    price,
+    cat: s.cat || '网友推荐',
+    area: s.area || '网友标注',
+    lng: Number(s.lng),
+    lat: Number(s.lat),
+    addr: s.addr || '',
+    hours: s.hours || null,
+    tags: ['网友添加'],
+    dishes: (s.dishes || []).filter(Boolean),
+    note: s.note || '',
+    user: true,
+    addedAt: s.addedAt || Date.now()
+  };
+}
+
+function loadMine(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(MINE_KEY) || '[]');
+    return Array.isArray(arr)
+      ? arr.filter(s => s && isFinite(s.lng) && isFinite(s.lat)).map(normUser)
+      : [];
+  } catch(e){ return []; }
+}
+function saveMine(){
+  try{ localStorage.setItem(MINE_KEY, JSON.stringify(MINE)); }catch(e){}
+}
+function rebuildShops(){
+  const mineIds = new Set(MINE.map(s => s.id));
+  SHOPS = STORES.filter(s => !mineIds.has(s.id)).concat(MINE);
+}
+
+/* 分享链接：把店铺压成紧凑数组再 base64url，链接不会太长 */
+function b64e(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64d(str){
+  const b = str.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b + '='.repeat((4 - b.length % 4) % 4));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+const packShop = s => [s.name, s.city, s.branch, s.cat, s.area, s.addr, s.hours,
+  s.price, s.rating || 0, s.dishes, s.note, +s.lng.toFixed(6), +s.lat.toFixed(6)];
+const unpackShop = a => ({
+  name:a[0], city:a[1], branch:a[2], cat:a[3], area:a[4], addr:a[5],
+  hours:a[6], price:a[7], rating:a[8], dishes:a[9], note:a[10], lng:a[11], lat:a[12]
+});
+function shareLink(list){
+  return location.origin + location.pathname + '#s=' + b64e(JSON.stringify(list.map(packShop)));
+}
+
 
 const LIST_COLOR = '#2f6f61';
 function ratingColor(r){
@@ -626,25 +823,25 @@ const walkMin = m => Math.max(1, Math.round(m / 75));
 function renderTabs(){
   const el = document.getElementById('cityTabs');
   el.innerHTML = Object.keys(CITIES).map(c => {
-    const n = STORES.filter(s => s.city === c).length;
+    const n = SHOPS.filter(s => s.city === c).length;
     return `<button data-city="${c}" class="${state.city === c ? 'on' : ''}">${c} · ${n}</button>`;
   }).join('');
 }
 
 function renderStats(){
-  const cur = STORES.filter(s => s.city === state.city);
+  const cur = SHOPS.filter(s => s.city === state.city);
   const rated = cur.filter(s => s.rating != null);
   const avg = rated.length ? (rated.reduce((a, s) => a + s.rating, 0) / rated.length).toFixed(1) : '—';
   document.getElementById('stats').innerHTML = `
     <div class="stat"><b>${cur.length}</b><span>${state.city}店铺</span></div>
     <div class="stat"><b>${avg}</b><span>点评均分</span></div>
-    <div class="stat"><b>${STORES.length}</b><span>全部店铺</span></div>`;
+    <div class="stat"><b>${SHOPS.length}</b><span>全部店铺</span></div>`;
 }
 
 function renderList(){
   const el = document.getElementById('list');
   const q = state.q.trim().toLowerCase();
-  const rows = STORES.filter(s => s.city === state.city).filter(s =>
+  const rows = SHOPS.filter(s => s.city === state.city).filter(s =>
     !q || (s.name + s.branch + s.cat + s.area + s.dishes.join('')).toLowerCase().includes(q)
   ).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
 
@@ -655,15 +852,19 @@ function renderList(){
   el.innerHTML = rows.map(s => {
     const selIdx = state.sel.indexOf(s.id);
     const open = isOpen(s.amap ? s.amap.o : s.hours);
-    const meta = s.rating != null
-      ? `${starsHTML(s.rating)}<b>${s.rating.toFixed(1)}</b><span>· ${s.reviews} 条 · ¥${s.price}/人</span>`
-      : `${rankHTML(s.rank)}<span>· 攻略清单 · 暂无点评数据</span>`;
-    const pill = s.rating != null
-      ? `<div class="pill ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</div>`
-      : (s.amap
-          ? `<div class="pill mark">高德 ${s.amap.r.toFixed(1)}</div>`
-          : `<div class="pill mark">清单推荐</div>`);
-    return `<button class="card ${selIdx >= 0 ? 'sel' : ''}" data-id="${s.id}" style="--dotc:${ratingColor(s.rating)}">
+    const meta = s.user
+      ? `<span class="utag">网友添加</span><span>· ${s.price ? `¥${s.price}/人` : '待补充人均'}</span>`
+      : (s.rating != null
+        ? `${starsHTML(s.rating)}<b>${s.rating.toFixed(1)}</b><span>· ${s.reviews} 条 · ¥${s.price}/人</span>`
+        : `${rankHTML(s.rank)}<span>· 攻略清单 · 暂无点评数据</span>`);
+    const pill = s.user
+      ? `<div class="pill mine">新店</div>`
+      : (s.rating != null
+        ? `<div class="pill ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</div>`
+        : (s.amap
+            ? `<div class="pill mark">高德 ${s.amap.r.toFixed(1)}</div>`
+            : `<div class="pill mark">清单推荐</div>`));
+    return `<button class="card ${selIdx >= 0 ? 'sel' : ''}" data-id="${s.id}" style="--dotc:${s.user ? '#4b5bab' : ratingColor(s.rating)}">
       <div class="c-main">
         <div class="c-name">${s.name}${s.branch ? `<span class="c-branch">${s.branch}</span>` : ''}</div>
         <div class="c-meta">${meta}</div>
@@ -675,10 +876,19 @@ function renderList(){
   }).join('');
 }
 
+/* 侧栏「我添加的店 / 分享」小条 */
+function renderMineBar(){
+  const el = document.getElementById('minebar');
+  if (!MINE.length){ el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = `<span>你添加了 <b>${MINE.length}</b> 家店，只存在本机</span>
+    <button data-mine="share">分享给朋友</button>`;
+}
+
 /* =========================================================
    真实地图：Leaflet + 高德瓦片
    ========================================================= */
-let map = null, mkLayer = null, rtLayer = null;
+let map = null, mkLayer = null, rtLayer = null, pickLayer = null, pickMarker = null;
 
 /* WGS84 → GCJ-02：高德瓦片为火星坐标，纠偏后店铺才与道路对齐 */
 function wgs2gcj(lat, lng){
@@ -710,6 +920,17 @@ function wgs2gcj(lat, lng){
 
 const gcj = s => wgs2gcj(s.lat, s.lng);
 
+/* GCJ-02 → WGS84：访客在地图上点的位置是火星坐标，存回数据时反算 */
+function gcj2wgs(lat, lng){
+  let wLat = lat, wLng = lng;
+  for (let i = 0; i < 4; i++){
+    const [gLat, gLng] = wgs2gcj(wLat, wLng);
+    wLat -= gLat - lat;
+    wLng -= gLng - lng;
+  }
+  return [wLat, wLng];
+}
+
 function initMap(){
   const c = CITIES[state.city];
   map = L.map('map', { zoomControl:false, minZoom:9, maxZoom:18 })
@@ -728,7 +949,9 @@ function initMap(){
 
   mkLayer = L.layerGroup().addTo(map);
   rtLayer = L.layerGroup().addTo(map);
+  pickLayer = L.layerGroup().addTo(map);
   map.on('zoomend moveend', declutterLabels);
+  map.on('click', e => { if (picking) setPick(e.latlng); });
 
   fitCity();
 }
@@ -736,16 +959,17 @@ function initMap(){
 /* 视角覆盖当前城市的全部店铺 */
 function fitCity(){
   if (!map) return;
-  const pts = STORES.filter(s => s.city === state.city).map(gcj);
+  const pts = SHOPS.filter(s => s.city === state.city).map(gcj);
   map.fitBounds(L.latLngBounds(pts), { padding:[72, 72], maxZoom:15 });
 }
 
 function pinIcon(st, selIdx){
   const active = selIdx >= 0;
+  const bg = st.user ? '#4b5bab' : ratingColor(st.rating);
   return L.divIcon({
     className:'', iconSize:[0,0], iconAnchor:[0,0],
     html:`<div class="mki ${active ? 'sel' : ''}">
-      <div class="pin" style="background:${ratingColor(st.rating)}">${st.rating != null ? st.rating.toFixed(1) : '荐'}</div>
+      <div class="pin" style="background:${bg}">${st.rating != null ? st.rating.toFixed(1) : (st.user ? '新' : '荐')}</div>
       <div class="lbl">${st.short}</div>
       ${active ? `<div class="badge">${selIdx === 0 ? 'A' : 'B'}</div>` : ''}
     </div>`
@@ -821,7 +1045,7 @@ function renderMap(){
 
   mkLayer.clearLayers();
   pinNodes.length = 0;
-  STORES.filter(s => s.city === state.city).forEach(st => {
+  SHOPS.filter(s => s.city === state.city).forEach(st => {
     const selIdx = state.sel.indexOf(st.id);
     const ll = gcj(st);
     const m = L.marker(ll, {
@@ -889,8 +1113,11 @@ function renderDetail(){
          <div>${starsHTML(s.amap.r)}
            <div class="d-score-sub">高德地图评分 · 人均 ¥${s.amap.c} · 暂无大众点评评分</div>
          </div>`
-      : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
-         <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`);
+      : (s.user
+        ? `<div class="d-num" style="color:#4b5bab;font-size:24px">新店</div>
+           <div><div class="d-score-sub" style="margin-top:4px">网友添加${s.price ? ` · 人均 ¥${s.price}` : ''} · 还没有评分，去了可以回来补充</div></div>`
+        : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
+           <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`));
 
   const hoursRow = rated
     ? `<div class="d-row"><div class="k">营业时间</div>
@@ -899,12 +1126,15 @@ function renderDetail(){
       ? `<div class="d-row"><div class="k">营业时间</div>
            <div class="v">${s.amap.o}<span class="open-tag ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</span>
              <span style="font-size:10.5px;color:var(--ink3)">· 高德</span></div></div>`
-      : `<div class="d-row"><div class="k">营业时间</div><div class="v">清单未标注，建议现场确认</div></div>`);
+      : (s.user
+        ? `<div class="d-row"><div class="k">营业时间</div>
+             <div class="v">${s.hours ? `${s.hours}<span class="open-tag ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</span>` : '未填写，建议现场确认'}</div></div>`
+        : `<div class="d-row"><div class="k">营业时间</div><div class="v">清单未标注，建议现场确认</div></div>`));
 
   el.hidden = false;
   el.innerHTML = `
     <button class="d-close" data-act="close" title="关闭">×</button>
-    <div class="d-cat">${s.cat}${selIdx >= 0 ? ` · 路线${selIdx === 0 ? '起点 A' : '终点 B'}` : ''}</div>
+    <div class="d-cat">${s.cat}${selIdx >= 0 ? ` · 路线${selIdx === 0 ? '起点 A' : '终点 B'}` : ''}${s.user ? ' · 网友添加' : ''}</div>
     <div class="d-name">${s.name}</div>
     <div class="d-branch">${s.branch || '（无分店标注）'} · ${s.city}</div>
     ${s.photos && s.photos.length ? `
@@ -916,13 +1146,18 @@ function renderDetail(){
       <div class="d-row"><div class="k">地址</div><div class="v">${s.addr || s.area}</div></div>
       <div class="d-row"><div class="k">所在商圈</div><div class="v">${s.area}</div></div>
       <div class="d-row"><div class="k">评价标签</div><div class="v"><div class="chips">${s.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div></div></div>
-      <div class="d-row"><div class="k">推荐菜</div><div class="v"><div class="chips">${s.dishes.map(t => `<span class="chip dish">${t}</span>`).join('')}</div></div></div>
+      ${s.dishes.length ? `<div class="d-row"><div class="k">推荐菜</div><div class="v"><div class="chips">${s.dishes.map(t => `<span class="chip dish">${t}</span>`).join('')}</div></div></div>` : ''}
     </div>
-    <div class="d-note">${s.note}</div>
+    ${s.note ? `<div class="d-note">${s.note}</div>` : ''}
     <div class="d-actions">
       <button data-act="start">从这家出发</button>
       <button class="ghost" data-act="clear">清除选择</button>
     </div>
+    ${s.user ? `<div class="d-actions" style="margin-top:8px">
+      <button class="ghost" data-act="edit">编辑</button>
+      <button class="ghost" data-act="share">分享这家</button>
+      <button class="ghost" data-act="del" style="color:var(--red)">删除</button>
+    </div>` : ''}
     <a class="d-dp" href="https://m.dianping.com/search/keyword/0/0_${encodeURIComponent(s.name)}"
        target="_blank" rel="noopener">在大众点评查看这家店 →</a>`;
 }
@@ -983,7 +1218,7 @@ function renderHint(){
 }
 
 function renderAll(){
-  renderTabs(); renderStats(); renderList(); renderMap();
+  renderTabs(); renderStats(); renderList(); renderMineBar(); renderMap();
   renderDetail(); renderRouteCard(); renderHint();
 }
 
@@ -1024,6 +1259,7 @@ document.getElementById('detail').addEventListener('click', e => {
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
   const act = btn.dataset.act;
+  const cur = state.sel[state.sel.length - 1];
   if (act === 'close'){ state.detailOpen = false; renderAll(); }
   if (act === 'clear'){ state.sel = []; state.detailOpen = false; renderAll(); }
   if (act === 'start'){
@@ -1032,6 +1268,9 @@ document.getElementById('detail').addEventListener('click', e => {
     state.detailOpen = true;
     renderAll();
   }
+  if (act === 'edit' && cur) openForm(cur);
+  if (act === 'share' && cur) openShare([cur.id]);
+  if (act === 'del' && cur) removeShop(cur.id);
 });
 
 document.getElementById('routecard').addEventListener('click', e => {
@@ -1051,7 +1290,10 @@ if (window.ResizeObserver){
 }
 window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 window.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && state.sel.length){ state.sel = []; renderAll(); }
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('ov').classList.contains('on')){ closeSheet(); return; }
+  if (picking){ pickLL = pickPrev; endPick(); renderForm(); return; }
+  if (state.sel.length){ state.sel = []; renderAll(); }
 });
 
 /* 门头照放大查看 */
@@ -1062,8 +1304,349 @@ document.addEventListener('click', e => {
   if (e.target.closest('#lightbox')) lightbox.classList.remove('on');
 });
 
+/* =========================================================
+   添加 / 编辑 / 分享：数据存本机 localStorage，靠链接同步给别人
+   ========================================================= */
+const ov = document.getElementById('ov');
+
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+function openSheet(html){
+  ov.innerHTML = `<div class="sheet"><button class="x" data-close="1" title="关闭">×</button>${html}</div>`;
+  ov.classList.add('on');
+}
+function closeSheet(){ ov.classList.remove('on'); ov.innerHTML = ''; }
+
+/* ---------- 地图选点 ---------- */
+function updatePickText(){
+  const t = document.getElementById('picktext');
+  const ok = document.getElementById('pickOk');
+  if (!t || !ok) return;
+  if (pickLL){
+    t.textContent = `已选 ${pickLL[1].toFixed(5)}, ${pickLL[0].toFixed(5)} · 图钉可拖动微调`;
+    ok.hidden = false;
+  } else {
+    t.textContent = '在地图上点击店铺位置，图钉可拖动微调';
+    ok.hidden = true;
+  }
+}
+
+function setPick(latlng){
+  const [wLat, wLng] = gcj2wgs(latlng.lat, latlng.lng);
+  pickLL = [+wLng.toFixed(6), +wLat.toFixed(6)];
+  if (!pickMarker){
+    const icon = L.divIcon({ className:'', iconSize:[0,0], iconAnchor:[0,0],
+      html:'<div class="mki sel"><div class="pin" style="background:#4b5bab">新</div></div>' });
+    pickMarker = L.marker(latlng, { icon, draggable:true, keyboard:false, zIndexOffset:2000 })
+      .addTo(pickLayer);
+    pickMarker.on('dragend', () => {
+      const p = pickMarker.getLatLng();
+      const [la, ln] = gcj2wgs(p.lat, p.lng);
+      pickLL = [+ln.toFixed(6), +la.toFixed(6)];
+      updatePickText();
+    });
+  } else {
+    pickMarker.setLatLng(latlng);
+  }
+  updatePickText();
+}
+
+let pickPrev = null;
+function startPick(){
+  draft = readForm();
+  pickPrev = pickLL;
+  pickLL = null;
+  closeSheet();
+  picking = true;
+  if (pickMarker){ pickLayer.clearLayers(); pickMarker = null; }
+  document.getElementById('pickbar').classList.add('on');
+  updatePickText();
+  if (map){
+    const c = CITIES[draft.city] || CITIES[state.city];
+    map.setView(c.center, Math.max(map.getZoom(), 15));
+  }
+}
+function endPick(){
+  picking = false;
+  document.getElementById('pickbar').classList.remove('on');
+  if (pickMarker){ pickLayer.clearLayers(); pickMarker = null; }
+}
+
+/* ---------- 表单 ---------- */
+function readForm(){
+  const g = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  const cityOn = document.querySelector('#fCity .on');
+  return {
+    name: g('fName').trim(),
+    city: cityOn ? cityOn.dataset.city : (draft.city || state.city),
+    branch: g('fBranch').trim(),
+    cat: g('fCat').trim(),
+    area: g('fArea').trim(),
+    addr: g('fAddr').trim(),
+    hours: g('fHours').trim(),
+    price: g('fPrice'),
+    rating: g('fRating'),
+    dishes: g('fDishes').split(/[，,、\s]+/).filter(Boolean),
+    note: g('fNote').trim()
+  };
+}
+
+function renderForm(){
+  const d = draft || {};
+  const city = d.city || state.city || '潮州';
+  const dishes = Array.isArray(d.dishes) ? d.dishes.join('、') : (d.dishes || '');
+  const llText = pickLL ? `${pickLL[1].toFixed(5)}, ${pickLL[0].toFixed(5)}` : '还没选位置';
+  openSheet(`
+    <h3>${editingId ? '编辑这家店' : '添加一家店'}</h3>
+    <div class="sub">访客添加的店只存在你本机；保存后点「分享」生成一条链接，朋友打开就能并入他的地图。</div>
+    <div class="f-grid">
+      <div class="f wide"><label>店名 *</label><input id="fName" value="${esc(d.name)}" placeholder="例如：老陈生腌" /></div>
+      <div class="f wide"><label>城市 *</label>
+        <div class="seg" id="fCity">${['潮州', '汕头'].map(c =>
+          `<button data-city="${c}" class="${c === city ? 'on' : ''}">${c}</button>`).join('')}</div>
+      </div>
+      <div class="f"><label>品类</label><input id="fCat" value="${esc(d.cat)}" placeholder="潮汕菜 / 甜品…" /></div>
+      <div class="f"><label>分店 / 招牌</label><input id="fBranch" value="${esc(d.branch)}" placeholder="可选" /></div>
+      <div class="f wide"><label>商圈</label><input id="fArea" value="${esc(d.area)}" placeholder="例如：牌坊街城区" /></div>
+      <div class="f wide"><label>地址</label><input id="fAddr" value="${esc(d.addr)}" placeholder="可选，街道门牌" /></div>
+      <div class="f"><label>营业时间</label><input id="fHours" value="${esc(d.hours)}" placeholder="10:00-22:00" /></div>
+      <div class="f"><label>人均（元）</label><input id="fPrice" value="${esc(d.price)}" inputmode="decimal" placeholder="可选" /></div>
+      <div class="f"><label>评分（1–5）</label><input id="fRating" value="${esc(d.rating)}" inputmode="decimal" placeholder="可选" /></div>
+      <div class="f"><label>推荐菜</label><input id="fDishes" value="${esc(dishes)}" placeholder="顿号分隔" /></div>
+      <div class="f wide"><label>备注</label><textarea id="fNote" placeholder="为什么推荐、什么时候去">${esc(d.note)}</textarea></div>
+      <div class="f wide"><label>位置 *</label>
+        <div class="pickrow">
+          <button type="button" class="pickbtn" id="fPick">${pickLL ? '重新点选位置' : '在地图上点选位置'}</button>
+          <span class="ll">${llText}</span>
+        </div>
+      </div>
+    </div>
+    <div class="f-err" id="fErr"></div>
+    <div class="sheet-actions">
+      <button class="ghost" data-close="1">取消</button>
+      <button id="fSave">${editingId ? '保存修改' : '加入地图'}</button>
+    </div>`);
+}
+
+function openForm(s){
+  editingId = s && s.id ? s.id : null;
+  if (s){
+    draft = {
+      name:s.name, city:s.city, branch:s.branch, cat:s.cat, area:s.area,
+      addr:s.addr, hours:s.hours || '', price:s.price || '', rating:s.rating || '',
+      dishes:s.dishes, note:s.note
+    };
+    pickLL = [s.lng, s.lat];
+  } else {
+    draft = { city: state.city };
+    pickLL = null;
+  }
+  renderForm();
+}
+
+function saveForm(){
+  const err = document.getElementById('fErr');
+  const f = readForm();
+  if (!f.name){ err.textContent = '请先填写店名'; return; }
+  if (!pickLL){ err.textContent = '请先点「在地图上点选位置」，在地图上标出这家店'; return; }
+  const rating = Number(f.rating) || 0;
+  if (rating && (rating < 1 || rating > 5)){ err.textContent = '评分请填 1 到 5 之间'; return; }
+
+  const base = { ...f, price: Number(f.price) || 0, rating, lng: pickLL[0], lat: pickLL[1] };
+  if (editingId){
+    const i = MINE.findIndex(s => s.id === editingId);
+    if (i < 0){ closeSheet(); return; }
+    MINE[i] = normUser({ ...base, id: editingId, addedAt: MINE[i].addedAt, short: '' });
+    saveMine(); rebuildShops();
+    state.sel = [editingId]; state.detailOpen = true; state.city = base.city;
+    closeSheet(); renderAll(); fitCity();
+    toast('已保存修改');
+  } else {
+    const s = normUser(base);
+    MINE.push(s); saveMine(); rebuildShops();
+    state.sel = [s.id]; state.detailOpen = true; state.city = s.city;
+    closeSheet(); renderAll(); fitCity();
+    toast('已加入地图，可点「分享给朋友」同步给别人');
+  }
+}
+
+function removeShop(id){
+  const s = byId(id);
+  if (!s || !s.user) return;
+  if (!confirm(`删除「${s.name}」？只会删你这台设备上的记录。`)) return;
+  MINE = MINE.filter(x => x.id !== id);
+  saveMine(); rebuildShops();
+  state.sel = state.sel.filter(x => x !== id);
+  renderAll();
+  toast('已删除');
+}
+
+/* ---------- 分享 / 导入 ---------- */
+function mergeInto(list){
+  const added = [];
+  (list || []).forEach(raw => {
+    const s = normUser(raw);
+    if (!isFinite(s.lng) || !isFinite(s.lat)) return;
+    if (SHOPS.some(x => x.name === s.name && x.city === s.city)) return;
+    MINE.push(s); added.push(s);
+  });
+  if (added.length){
+    saveMine(); rebuildShops();
+    state.city = added[0].city;   // 跳到新店所在城市，避免找不到
+    renderAll();
+  }
+  return added;
+}
+
+function openShare(ids){
+  const list = ids ? MINE.filter(s => ids.includes(s.id)) : MINE;
+  if (!list.length){ toast('还没有你添加的店'); return; }
+  const url = shareLink(list);
+  openSheet(`
+    <h3>分享这 ${list.length} 家店</h3>
+    <div class="sub">把链接粘贴到微信发给朋友。对方打开后点「加入我的地图」，这些店会以「网友添加」出现在他的地图上；他也可以继续分享给别人。</div>
+    <ul class="share-list">${list.map(s =>
+      `<li><i>·</i><span>${esc(s.name)}</span><span style="color:var(--ink3);font-size:11px">${s.city}</span></li>`).join('')}</ul>
+    <textarea class="linkbox" id="shareBox" readonly>${url}</textarea>
+    <div class="sheet-actions">
+      <button class="ghost" id="copyLink">复制链接</button>
+      ${navigator.share ? '<button id="sysShare">系统分享</button>' : ''}
+    </div>
+    <div class="sheet-actions" style="margin-top:8px">
+      <button class="ghost" id="exportBtn">导出备份</button>
+      <button class="ghost" id="importBtn">导入备份</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden />`);
+}
+
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }
+  catch(e){
+    const ta = document.getElementById('shareBox');
+    if (!ta) return false;
+    ta.removeAttribute('readonly');
+    ta.select();
+    let ok = false;
+    try{ ok = document.execCommand('copy'); }catch(_){}
+    ta.setAttribute('readonly', '');
+    return ok;
+  }
+}
+
+function exportMine(){
+  const blob = new Blob([JSON.stringify(MINE, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'chaoshan-foodmap-mine.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('已导出备份文件');
+}
+
+function importMine(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    let arr = [];
+    try{ arr = JSON.parse(fr.result); }catch(e){ toast('备份文件解析失败'); return; }
+    if (!Array.isArray(arr)){ toast('备份文件格式不对'); return; }
+    const n = mergeInto(arr).length;
+    closeSheet();
+    toast(n ? `已导入 ${n} 家店` : '没有可导入的新店');
+    if (n) fitCity();
+  };
+  fr.readAsText(file);
+}
+
+/* 打开带 #s= 的链接时，询问是否并入 */
+function checkShareHash(){
+  const m = (location.hash || '').match(/^#s=(.+)$/);
+  if (!m) return;
+  let list = [];
+  try{ list = JSON.parse(b64d(m[1])).map(unpackShop); }catch(e){ list = []; }
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  if (!list.length) return;
+  const fresh = list.map(normUser)
+    .filter(s => isFinite(s.lng) && isFinite(s.lat))
+    .filter(s => !SHOPS.some(x => x.name === s.name && x.city === s.city));
+  if (!fresh.length){ toast('链接里的店你已经有了'); return; }
+  pendingImport = fresh;
+  openSheet(`
+    <h3>收到 ${fresh.length} 家好友分享的店</h3>
+    <div class="sub">加入后会标成「网友添加」，存在你本机，你也可以再分享给别人。</div>
+    <ul class="share-list">${fresh.map(s =>
+      `<li><i>·</i><span>${esc(s.name)}</span><span style="color:var(--ink3);font-size:11px">${s.city}${s.cat ? ` · ${esc(s.cat)}` : ''}</span></li>`).join('')}</ul>
+    <div class="sheet-actions">
+      <button class="ghost" data-close="1">先不用</button>
+      <button id="importOk">加入我的地图</button>
+    </div>`);
+}
+
+/* ---------- 事件 ---------- */
+document.getElementById('addShop').addEventListener('click', () => openForm(null));
+
+document.getElementById('minebar').addEventListener('click', e => {
+  if (e.target.closest('[data-mine="share"]')) openShare();
+});
+
+document.getElementById('pickOk').addEventListener('click', () => { endPick(); renderForm(); });
+document.getElementById('pickCancel').addEventListener('click', () => {
+  pickLL = pickPrev;
+  endPick(); renderForm();
+});
+
+ov.addEventListener('click', e => {
+  if (e.target === ov || e.target.closest('[data-close]')){ closeSheet(); return; }
+  const cityBtn = e.target.closest('#fCity [data-city]');
+  if (cityBtn){
+    draft = readForm();
+    draft.city = cityBtn.dataset.city;
+    document.querySelectorAll('#fCity [data-city]').forEach(b =>
+      b.classList.toggle('on', b.dataset.city === draft.city));
+    return;
+  }
+  if (e.target.closest('#fPick')){ startPick(); return; }
+  if (e.target.closest('#fSave')){ saveForm(); return; }
+  if (e.target.closest('#copyLink')){
+    const url = document.getElementById('shareBox').value;
+    copyText(url).then(ok => toast(ok ? '链接已复制，去微信粘贴给朋友' : '复制失败，请手动选中链接复制'));
+    return;
+  }
+  if (e.target.closest('#sysShare')){
+    navigator.share({ title:'潮汕美食地图', text:'我收藏的几家店，打开即可加入地图',
+      url: document.getElementById('shareBox').value }).catch(() => {});
+    return;
+  }
+  if (e.target.closest('#exportBtn')){ exportMine(); return; }
+  if (e.target.closest('#importBtn')){ document.getElementById('importFile').click(); return; }
+  if (e.target.closest('#importOk')){
+    const n = mergeInto(pendingImport).length;
+    pendingImport = null;
+    closeSheet();
+    toast(n ? `已加入 ${n} 家店` : '没有新增');
+    if (n) fitCity();
+    return;
+  }
+});
+
+ov.addEventListener('change', e => {
+  if (e.target.id === 'importFile' && e.target.files && e.target.files[0]) importMine(e.target.files[0]);
+});
+
+MINE = loadMine();
+rebuildShops();
+
 initMap();
 renderAll();
+checkShareHash();
 </script>
 </body>
 </html>
