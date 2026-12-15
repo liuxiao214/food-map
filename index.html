@@ -227,6 +227,20 @@
   .d-close:hover{color:var(--red);border-color:#e3c3a8}
   .d-name{font-size:18px;font-weight:750;line-height:1.35;margin:8px 34px 3px 0;letter-spacing:.2px}
   .d-branch{font-size:12px;color:var(--ink3)}
+  .d-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+  .d-photos img{
+    width:100%;height:86px;object-fit:cover;border-radius:10px;cursor:zoom-in;
+    background:#f2ece1;border:1px solid var(--line);transition:.18s
+  }
+  .d-photos img:hover{filter:brightness(1.04);transform:translateY(-1px)}
+  .d-photos img:only-child{grid-column:1 / -1;height:150px}
+  .d-photo-src{font-size:10.5px;color:var(--ink3);margin-top:5px;letter-spacing:.2px}
+  #lightbox{
+    position:fixed;inset:0;background:rgba(28,22,16,.86);z-index:999;display:none;
+    align-items:center;justify-content:center;padding:24px;cursor:zoom-out
+  }
+  #lightbox.on{display:flex}
+  #lightbox img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
   .d-score{
     display:flex;align-items:center;gap:12px;margin:16px 0 4px;padding:13px 14px;
     border-radius:14px;background:linear-gradient(135deg,#fff6ea,#fffdf9);border:1px solid #f3e4cd
@@ -331,6 +345,7 @@
   </section>
 </main>
 
+<div id="lightbox"><img alt="门头照片" /></div>
 <script>
 /* =========================================================
    数据：整理自大众点评收藏截图（评分 / 点评数 / 人均 / 商圈）
@@ -347,7 +362,7 @@ const STORES = [
 
   {id:'cz2', city:'潮州', name:'阿荣砂锅粥', branch:'永护路店', short:'阿荣砂锅粥',
    rating:4.4, reviews:17372, price:86, cat:'潮汕菜', area:'新桥路 · 三利街',
-   lng:116.632399, lat:23.666886, addr:'永护路13号', hours:'11:00–02:00',
+   lng:116.632399, lat:23.666886, photos:['https://aos-comment.amap.com/B0FFK61K7J/comment/835CE7BB_901C_488A_B253_64E8F65E706B_L0_001_1125_607_1754322789009_74781019.jpg','https://aos-comment.amap.com/B0FFK61K7J/comment/content_media_external_file_1000019032_ss__1766959556633_56328326.jpg','https://aos-comment.amap.com/B0FFK61K7J/comment/content_media_external_file_1000011481_ss__1772031025645_81896134.jpg'], addr:'永护路13号', hours:'11:00–02:00',
    tags:['2026年上榜餐厅','收录12年','有包厢','有大桌','付费停车'],
    dishes:['砂锅粥','卤味拼盘','生腌血蚶','炒薄壳'],
    note:'夜宵排档型，砂锅粥现点现煲，晚上十点后依然满座，建议错峰。'},
@@ -361,7 +376,7 @@ const STORES = [
 
   {id:'cz4', city:'潮州', name:'林伯菜头粿', branch:'', short:'林伯菜头粿',
    rating:4.1, reviews:131, price:18, cat:'小吃快餐', area:'浮洋商圈（潮安区）',
-   lng:116.602423, lat:23.586726, addr:'浮云路与276乡道交叉口', hours:'16:00–00:30',
+   lng:116.602423, lat:23.586726, photos:['https://store.is.autonavi.com/showpic/22fa4c58a932e7ef0000003281882277?type=pic','https://store.is.autonavi.com/showpic/7421c5afbcbf1aa00000005879638303?type=pic','https://aos-comment.amap.com/B0FFG8XQX6/comment/content_media_external_images_media_100008439_1740049305954_58980254.jpg'], addr:'浮云路与276乡道交叉口', hours:'16:00–00:30',
    tags:['浮洋商圈小吃快餐热门榜第1名','收录9年'],
    dishes:['菜头粿','牛肉蚝蛋饺','蚝烙'],
    note:'下午四点才开门，去早了没得吃；菜头粿现煎，锅气足。'},
@@ -414,7 +429,7 @@ const STORES = [
 
   {id:'st2', city:'汕头', name:'纪德来甜汤', branch:'金墩店', short:'纪德来甜汤',
    rating:4.4, reviews:7678, price:24, cat:'甜品', area:'广厦新城',
-   lng:116.708574, lat:23.388432, addr:'华山北路19号', hours:'10:30–23:30',
+   lng:116.708574, lat:23.388432, photos:['https://store.is.autonavi.com/showpic/c90234c824af016c0000006805772743?type=pic','https://store.is.autonavi.com/showpic/0e7fdf536f72d0a10000004097262687?type=pic','https://store.is.autonavi.com/showpic/2b45e23a68b7f8500000009519396498?type=pic'], addr:'华山北路19号', hours:'10:30–23:30',
    tags:['汕头面包蛋糕甜品热门榜第1名','可带宠物','复古风格'],
    dishes:['芝麻奶冰','芋头西米露','甜汤'],
    note:'老牌甜汤店，芝麻奶冰和芋头西米露是招牌，夏天来一碗很解腻。'},
@@ -449,14 +464,14 @@ const STORES = [
 
   {id:'st7', city:'汕头', name:'杏花吴记牛肉火锅', branch:'', short:'杏花吴记',
    rating:4.7, reviews:55067, price:106, cat:'潮汕牛肉火锅', area:'杏花美食街',
-   lng:116.679925, lat:23.374149, addr:'杏花路美食街（商圈定位）', hours:'10:30–02:00',
+   lng:116.679925, lat:23.374149, photos:['http://store.is.autonavi.com/showpic/07e4135e80edec4e9431e5b78dd427b2','http://store.is.autonavi.com/showpic/02f6960502f2cd5e3f50a8e43308b61b','https://img.alicdn.com/imgextra/i1/3695320962/O1CN013sZtdY1IydiSoQErr_!!3695320962-0-kbcontentapng.jpg'], addr:'杏花路美食街（商圈定位）', hours:'10:30–02:00',
    tags:['2026年上榜餐厅','收录10年','有包厢','有大桌','付费停车'],
    dishes:['五花趾','吊龙','匙柄','牛筋丸'],
    note:'清单上的重头戏，5.5 万条点评、4.7 分，杏花美食街排队王，建议提前取号。'},
 
   {id:'st8', city:'汕头', name:'小吴肠粉', branch:'珠江分店', short:'小吴肠粉',
    rating:4.3, reviews:1217, price:14, cat:'快餐简餐', area:'珠江路食街',
-   lng:116.727630, lat:23.379065, addr:'珠江路6号绿茵庄12-14幢110', hours:'06:30–13:30',
+   lng:116.727630, lat:23.379065, photos:['https://aos-comment.amap.com/B0GR3XKBWA/comment/9d185a4d82e30b1c5f71bd88d9337515_2048_2048_80.jpg','https://aos-comment.amap.com/B0GR3XKBWA/comment/99768D63_E975_4AA6_A946_133FCE422E71_L0_001_1500_200_1752047000534_54764678.jpg','https://aos-comment.amap.com/B0GR3XKBWA/comment/1706841312476.jpg'], addr:'珠江路6号绿茵庄12-14幢110', hours:'06:30–13:30',
    tags:['珠江路食街小吃快餐热门榜第4名','收录6年'],
    dishes:['肠粉','猪肉肠粉','牛肉肠粉'],
    note:'只做到午后一点半的早餐肠粉，米浆薄、酱汁香，早上去最合适。'},
@@ -489,13 +504,13 @@ const STORES = [
 
   {id:'czL4', city:'潮州', name:'雷记粿条面肠粉', branch:'', short:'雷记粿条面',
    rating:null, rank:3, cat:'小吃快餐', area:'湘桥区',
-   lng:116.642888, lat:23.658252, addr:'太平路679号韩滨园一幢9号铺', hours:null,
+   lng:116.642888, lat:23.658252, photos:['https://aos-comment.amap.com/B0L21SSOJI/comment/content_media_external_file_1000024252_ss__1761098783411_38216173.jpg','https://store.is.autonavi.com/showpic/592ed93bb21346270000003113686232?type=pic','https://store.is.autonavi.com/showpic/949ca5dc4240eeec0000003577300565?type=pic'], addr:'太平路679号韩滨园一幢9号铺', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['粿条面','肠粉'],
    note:'清单三个👍，粿条面和肠粉一起卖，早餐夜宵都能吃到。'},
 
   {id:'stL1', city:'汕头', name:'晶华鱼丸', branch:'丽晶丸店', short:'晶华鱼丸',
    rating:null, rank:3, cat:'潮汕小吃', area:'金平区',
-   lng:116.715279, lat:23.388967, addr:'科技东路10号超声科技大厦B座', hours:null,
+   lng:116.715279, lat:23.388967, photos:['http://store.is.autonavi.com/showpic/8ad90bfdb11106c33cd9ebb1a0462dd8','http://store.is.autonavi.com/showpic/19e3dfcce147564ec96bf501396f5776','http://store.is.autonavi.com/showpic/80b09e5a9000ac5fdcfc9c7a99d0ba7c'], addr:'科技东路10号超声科技大厦B座', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['鱼丸','鱼册'],
    note:'清单三个👍，手工鱼丸弹牙，汤底清。'},
 
@@ -531,13 +546,13 @@ const STORES = [
 
   {id:'stL7', city:'汕头', name:'行运龙凤茶楼', branch:'早茶', short:'行运龙凤',
    rating:null, rank:2, cat:'粤式早茶', area:'金平区',
-   lng:116.738204, lat:23.375353, addr:'珠池路59号清华熙园10栋401', hours:null,
+   lng:116.738204, lat:23.375353, photos:['https://store.is.autonavi.com/showpic/f77cb8662103a0f80000003078356757?type=pic','https://store.is.autonavi.com/showpic/78a15c69b5bfbd750000002314408899?type=pic','https://aos-comment.amap.com/B0HB4SAAXZ/comment/C6A6DF6E_8E3D_4331_A40A_D74478B1AE9C_L0_001_1500_200_1769589097908_33600582.jpg'], addr:'珠池路59号清华熙园10栋401', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['早茶','虾饺','凤爪'],
    note:'清单两个👍，想喝早茶时可以排进早上的一站。'},
 
   {id:'stL8', city:'汕头', name:'乐果甜心', branch:'冰饮', short:'乐果甜心',
    rating:null, rank:2, cat:'饮品', area:'金平区',
-   lng:116.725165, lat:23.363854, addr:'庄东区57栋114号', hours:null,
+   lng:116.725165, lat:23.363854, photos:['http://store.is.autonavi.com/showpic/e86753e76c1c1c5979f8da582c31754d','https://aos-comment.amap.com/B0FFFSIXLE/comment/3d2071b643706afe998d7a6948b04477_2048_2048_80.jpg','https://aos-comment.amap.com/B0FFFSIXLE/comment/B0F7632E_076A_4002_AFD1_1C36767F6E3F_L0_001_1438_92_1770018184156_31122047.jpg'], addr:'庄东区57栋114号', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['水果冰','鲜榨果汁'],
    note:'清单两个👍，鲜果冰饮，吃完火锅解辣用。'},
 
@@ -881,6 +896,9 @@ function renderDetail(){
     <div class="d-cat">${s.cat}${selIdx >= 0 ? ` · 路线${selIdx === 0 ? '起点 A' : '终点 B'}` : ''}</div>
     <div class="d-name">${s.name}</div>
     <div class="d-branch">${s.branch || '（无分店标注）'} · ${s.city}</div>
+    ${s.photos && s.photos.length ? `
+      <div class="d-photos">${s.photos.map(u => `<img src="${u}" alt="${s.name}" loading="lazy" />`).join('')}</div>
+      <div class="d-photo-src">门头照片 · 来源高德地图</div>` : ''}
     <div class="d-score">${score}</div>
     <div class="d-rows">
       ${hoursRow}
@@ -1023,6 +1041,14 @@ if (window.ResizeObserver){
 window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && state.sel.length){ state.sel = []; renderAll(); }
+});
+
+/* 门头照放大查看 */
+const lightbox = document.getElementById('lightbox');
+document.addEventListener('click', e => {
+  const img = e.target.closest('.d-photos img');
+  if (img){ lightbox.querySelector('img').src = img.src; lightbox.classList.add('on'); return; }
+  if (e.target.closest('#lightbox')) lightbox.classList.remove('on');
 });
 
 initMap();
