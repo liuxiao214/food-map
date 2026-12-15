@@ -104,6 +104,11 @@
     display:grid;place-items:center;box-shadow:0 3px 8px rgba(192,55,44,.35)
   }
   .list-empty{padding:40px 10px;text-align:center;color:var(--ink3);font-size:12.5px}
+  .sec-label{padding:12px 8px 6px;font-size:11px;color:var(--ink3);letter-spacing:.2px}
+  .card.gcard{cursor:default;gap:8px}
+  .card.gcard:hover{transform:none;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .gadd{flex:none;width:36px;height:36px;border-radius:11px;border:0;background:linear-gradient(140deg,#c0372c,#e2913f);color:#fff;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 4px 10px rgba(192,55,44,.25);align-self:center;display:grid;place-items:center}
+  .gadd:hover{transform:scale(1.1)}
   .foot{
     padding:10px 16px 14px;border-top:1px solid var(--line);font-size:10.5px;
     color:var(--ink3);line-height:1.6;background:#fbf7ef
@@ -700,7 +705,7 @@ const CITIES = {
 /* =========================================================
    状态与工具
    ========================================================= */
-const state = { city:'潮州', sel:[], q:'', detailOpen:false };
+const state = { city:'潮州', sel:[], q:'', detailOpen:false, gaode:[], searching:false };
 
 /* =========================================================
    网友添加的店铺：存本地 localStorage，用分享链接同步给别人
@@ -736,7 +741,8 @@ function normUser(s){
     lat: Number(s.lat),
     addr: s.addr || '',
     hours: s.hours || null,
-    tags: ['网友添加'],
+    tags: Array.isArray(s.tags) && s.tags.length ? s.tags.slice() : ['网友添加'],
+    photos: Array.isArray(s.photos) ? s.photos.slice() : [],
     dishes: (s.dishes || []).filter(Boolean),
     note: s.note || '',
     user: true,
@@ -773,13 +779,121 @@ function b64d(str){
   return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
 }
 const packShop = s => [s.name, s.city, s.branch, s.cat, s.area, s.addr, s.hours,
-  s.price, s.rating || 0, s.dishes, s.note, +s.lng.toFixed(6), +s.lat.toFixed(6)];
+  s.price, s.rating || 0, s.dishes, s.note, +s.lng.toFixed(6), +s.lat.toFixed(6),
+  Array.isArray(s.photos) ? s.photos : [],
+  Array.isArray(s.tags) && s.tags[0] === '高德搜索添加' ? 'g' : ''];
 const unpackShop = a => ({
   name:a[0], city:a[1], branch:a[2], cat:a[3], area:a[4], addr:a[5],
-  hours:a[6], price:a[7], rating:a[8], dishes:a[9], note:a[10], lng:a[11], lat:a[12]
+  hours:a[6], price:a[7], rating:a[8], dishes:a[9], note:a[10], lng:a[11], lat:a[12],
+  photos:a[13] || [], tags:a[14] === 'g' ? ['高德搜索添加'] : []
 });
 function shareLink(list){
   return location.origin + location.pathname + '#s=' + b64e(JSON.stringify(list.map(packShop)));
+}
+
+/* =========================================================
+   高德 POI 搜索：列表里没有的店，去高德搜，一键加入（信息自动取）
+   JS API Key 是客户端可见的（JS API 本就运行在浏览器），
+   请在高德开放平台控制台给该 Key 加「允许的来源（referer）」白名单，防止被滥用。
+   ========================================================= */
+const AMAP_KEY = '3cef44e3bb4a2a5c0369f7e0d5e6bc05';
+const AMAP_SECRET = 'eb1c133eb9216d2db047da1d68fd732c';
+let _amapP = null;
+function loadAMap(){
+  if (window.AMap) return Promise.resolve(window.AMap);
+  if (_amapP) return _amapP;
+  window._AMapSecurityConfig = { securityJsCode: AMAP_SECRET };
+  _amapP = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = `https://webapi.amap.com/maps?v=2.0&key=${AMAP_KEY}&plugin=AMap.PlaceSearch`;
+    s.onload = () => resolve(window.AMap);
+    s.onerror = () => { _amapP = null; reject(new Error('amap')); };
+    document.head.appendChild(s);
+  });
+  return _amapP;
+}
+
+/* 高德返回的是 GCJ-02 火星坐标，存数据前转回 WGS84（渲染时再纠偏回底图） */
+function poiToCandidate(p){
+  const loc = p.location;
+  const [wLat, wLng] = gcj2wgs(loc.lat, loc.lng);
+  let cat = '';
+  if (p.type){
+    const parts = p.type.split(';').map(x => x.trim()).filter(Boolean);
+    cat = parts[parts.length - 1] || parts[0] || '';
+  }
+  const city = p.cityname
+    ? (p.cityname.includes('潮州') ? '潮州' : (p.cityname.includes('汕头') ? '汕头' : state.city))
+    : state.city;
+  return {
+    id: p.id,
+    name: p.name,
+    city,
+    cat: cat || '美食',
+    area: p.adname || '高德标注',
+    addr: p.address || '',
+    rating: p.rating ? Number(p.rating) : null,
+    price: p.cost ? Number(p.cost) : 0,
+    tel: p.tel || '',
+    photos: (p.photos || []).map(ph => ph && ph.url).filter(Boolean),
+    lng: +wLng.toFixed(6),
+    lat: +wLat.toFixed(6)
+  };
+}
+
+let _searchTimer = null;
+function scheduleGaodeSearch(){
+  clearTimeout(_searchTimer);
+  const q = state.q.trim();
+  if (!q){ state.gaode = []; state.searching = false; renderList(); return; }
+  state.searching = true;
+  state.gaode = [];
+  renderList();
+  _searchTimer = setTimeout(() => gaodeSearch(q), 450);
+}
+
+async function gaodeSearch(q){
+  let AMap;
+  try { AMap = await loadAMap(); }
+  catch(e){
+    if (state.q.trim() === q){ state.searching = false; renderList(); }
+    return;
+  }
+  if (state.q.trim() !== q) return;
+  const ps = new AMap.PlaceSearch({
+    city: state.city, citylimit: true,
+    pageSize: 8, pageIndex: 1, extensions: 'all'
+  });
+  ps.search(q, (status, result) => {
+    if (state.q.trim() !== q) return;
+    state.searching = false;
+    if (status === 'complete' && result && result.poiList && result.poiList.pois){
+      state.gaode = result.poiList.pois.filter(p => p && p.location).map(poiToCandidate);
+    } else {
+      state.gaode = [];
+    }
+    renderList();
+  });
+}
+
+function addFromGaode(i){
+  const c = state.gaode[i];
+  if (!c) return;
+  if (SHOPS.some(x => x.name === c.name && x.city === c.city)){
+    toast('这家已经在地图里了');
+    return;
+  }
+  const s = normUser({
+    name: c.name, city: c.city, cat: c.cat, area: c.area, addr: c.addr,
+    rating: c.rating || 0, price: c.price, lng: c.lng, lat: c.lat,
+    note: c.tel ? `电话：${c.tel}` : '', photos: c.photos, tags: ['高德搜索添加']
+  });
+  MINE.push(s); saveMine(); rebuildShops();
+  state.q = ''; state.gaode = [];
+  const input = document.getElementById('search'); if (input) input.value = '';
+  state.city = s.city; state.sel = [s.id]; state.detailOpen = true;
+  renderAll(); fitCity();
+  toast(`已加入「${s.name}」，信息来自高德`);
 }
 
 
@@ -845,20 +959,16 @@ function renderList(){
     !q || (s.name + s.branch + s.cat + s.area + s.dishes.join('')).toLowerCase().includes(q)
   ).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
 
-  if (!rows.length){
-    el.innerHTML = `<div class="list-empty">没有匹配的店铺，换个关键词试试</div>`;
-    return;
-  }
-  el.innerHTML = rows.map(s => {
+  let html = rows.map(s => {
     const selIdx = state.sel.indexOf(s.id);
     const open = isOpen(s.amap ? s.amap.o : s.hours);
     const meta = s.user
-      ? `<span class="utag">网友添加</span><span>· ${s.price ? `¥${s.price}/人` : '待补充人均'}</span>`
+      ? `<span class="utag">${s.tags && s.tags[0] === '高德搜索添加' ? '高德添加' : '网友添加'}</span><span>· ${s.price ? `¥${s.price}/人` : '待补充人均'}</span>`
       : (s.rating != null
         ? `${starsHTML(s.rating)}<b>${s.rating.toFixed(1)}</b><span>· ${s.reviews} 条 · ¥${s.price}/人</span>`
         : `${rankHTML(s.rank)}<span>· 攻略清单 · 暂无点评数据</span>`);
     const pill = s.user
-      ? `<div class="pill mine">新店</div>`
+      ? `<div class="pill mine">${s.tags && s.tags[0] === '高德搜索添加' ? '高德' : '新店'}</div>`
       : (s.rating != null
         ? `<div class="pill ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</div>`
         : (s.amap
@@ -866,14 +976,49 @@ function renderList(){
             : `<div class="pill mark">清单推荐</div>`));
     return `<button class="card ${selIdx >= 0 ? 'sel' : ''}" data-id="${s.id}" style="--dotc:${s.user ? '#4b5bab' : ratingColor(s.rating)}">
       <div class="c-main">
-        <div class="c-name">${s.name}${s.branch ? `<span class="c-branch">${s.branch}</span>` : ''}</div>
+        <div class="c-name">${esc(s.name)}${s.branch ? `<span class="c-branch">${esc(s.branch)}</span>` : ''}</div>
         <div class="c-meta">${meta}</div>
-        <div class="c-cat">${s.cat} · ${s.area}${s.badge ? ` · <span style="color:#c07a3a">${s.badge}</span>` : ''}</div>
+        <div class="c-cat">${esc(s.cat)} · ${esc(s.area)}${s.badge ? ` · <span style="color:#c07a3a">${esc(s.badge)}</span>` : ''}</div>
       </div>
       ${pill}
       ${selIdx >= 0 ? `<div class="sel-badge">${selIdx === 0 ? 'A' : 'B'}</div>` : ''}
     </button>`;
   }).join('');
+
+  /* 关键词搜索：列表里没有，去高德找，一键加入（信息自动取，无需手填） */
+  if (q) html += renderGaodeSection(q, rows.length);
+
+  if (!html) html = `<div class="list-empty">没有匹配的店铺，换个关键词试试</div>`;
+  el.innerHTML = html;
+}
+
+function renderGaodeSection(q, localCount){
+  let head;
+  if (state.searching){
+    head = `<div class="sec-label">正在高德搜索「${esc(q)}」…</div>`;
+  } else if (state.gaode.length){
+    const tip = localCount ? '列表外' : '没找到匹配店铺，从';
+    head = `<div class="sec-label">${tip}高德地图搜到 ${state.gaode.length} 家，点「＋」即可加入地图</div>`;
+  } else {
+    head = `<div class="sec-label">高德也没搜到「${esc(q)}」，换个词试试，或点右上 ＋ 手动添加</div>`;
+  }
+  const cards = state.gaode.map((c, i) => {
+    const r = c.rating;
+    const meta = [
+      r ? `${starsHTML(r)}<b>${r.toFixed(1)}</b>` : '',
+      `<span>${esc(c.cat)}</span>`,
+      c.price ? `<span>¥${c.price}/人</span>` : ''
+    ].filter(Boolean).join('');
+    return `<div class="card gcard" data-gaode="${i}">
+      <div class="c-main">
+        <div class="c-name">${esc(c.name)}</div>
+        <div class="c-meta">${meta}</div>
+        <div class="c-cat">${esc(c.addr || c.area)}</div>
+      </div>
+      <button class="gadd" data-add="${i}" title="加入地图">＋</button>
+    </div>`;
+  }).join('');
+  return head + cards;
 }
 
 /* 侧栏「我添加的店 / 分享」小条 */
@@ -1241,17 +1386,22 @@ document.getElementById('cityTabs').addEventListener('click', e => {
   if (!btn) return;
   state.city = btn.dataset.city;
   state.sel = [];
+  state.gaode = [];
   renderAll();
   fitCity();
+  if (state.q.trim()) scheduleGaodeSearch();
 });
 
 document.getElementById('search').addEventListener('input', e => {
   state.q = e.target.value;
   renderList();
+  scheduleGaodeSearch();
 });
 
 document.getElementById('list').addEventListener('click', e => {
-  const card = e.target.closest('.card');
+  const addBtn = e.target.closest('[data-add]');
+  if (addBtn){ addFromGaode(+addBtn.dataset.add); return; }
+  const card = e.target.closest('.card[data-id]');
   if (card) toggleSelect(card.dataset.id);
 });
 
