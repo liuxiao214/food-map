@@ -330,7 +330,7 @@
     <div class="list" id="list"></div>
     <div class="foot">
       评分、点评数、人均整理自大众点评收藏截图；营业时间为整理参考值，出行前请再次确认。<br/>
-      带「清单推荐」的店铺来自攻略清单，暂无点评数据；坐标经高德 POI 检索校正，标注「商圈定位」的为街区近似。
+      带「高德 x.x」的店铺来自攻略清单，评分与营业时间取自高德地图；坐标经高德 POI 检索校正，标注「商圈定位」的为街区近似。
     </div>
   </aside>
 
@@ -492,25 +492,25 @@ const STORES = [
 
   {id:'czL2', city:'潮州', name:'腐乳炸鸡', branch:'', short:'腐乳炸鸡',
    rating:null, rank:3, cat:'小吃', area:'牌坊街城区',
-   lng:116.643624, lat:23.665947, addr:'义安路217号', hours:null,
+   lng:116.643624, lat:23.665947, amap:{r:4.6,c:15,o:'10:30-21:00'}, addr:'义安路217号', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['腐乳炸鸡'],
    note:'清单三个👍，潮式腐乳腌过再炸，咸香下酒。'},
 
   {id:'czL3', city:'潮州', name:'炒冰', branch:'', short:'炒冰',
    rating:null, rank:3, cat:'甜品', area:'牌坊街城区',
-   lng:116.619814, lat:23.665836, addr:'陈桥十亩卫生局宿舍楼下', hours:null,
+   lng:116.619814, lat:23.665836, amap:{r:4.6,c:16,o:'14:00-24:00'}, addr:'陈桥十亩卫生局宿舍楼下', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['炒冰','水果炒冰'],
    note:'清单三个👍，铁板现炒的水果冰，天气热的时候要排队。'},
 
   {id:'czL4', city:'潮州', name:'雷记粿条面肠粉', branch:'', short:'雷记粿条面',
    rating:null, rank:3, cat:'小吃快餐', area:'湘桥区',
-   lng:116.642888, lat:23.658252, photos:['https://aos-comment.amap.com/B0L21SSOJI/comment/content_media_external_file_1000024252_ss__1761098783411_38216173.jpg','https://store.is.autonavi.com/showpic/592ed93bb21346270000003113686232?type=pic','https://store.is.autonavi.com/showpic/949ca5dc4240eeec0000003577300565?type=pic'], addr:'太平路679号韩滨园一幢9号铺', hours:null,
+   lng:116.642888, lat:23.658252, photos:['https://aos-comment.amap.com/B0L21SSOJI/comment/content_media_external_file_1000024252_ss__1761098783411_38216173.jpg','https://store.is.autonavi.com/showpic/592ed93bb21346270000003113686232?type=pic','https://store.is.autonavi.com/showpic/949ca5dc4240eeec0000003577300565?type=pic'], amap:{r:3.5,c:43,o:'07:00-01:00'}, addr:'太平路679号韩滨园一幢9号铺', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['粿条面','肠粉'],
    note:'清单三个👍，粿条面和肠粉一起卖，早餐夜宵都能吃到。'},
 
   {id:'stL1', city:'汕头', name:'晶华鱼丸', branch:'丽晶丸店', short:'晶华鱼丸',
    rating:null, rank:3, cat:'潮汕小吃', area:'金平区',
-   lng:116.715279, lat:23.388967, photos:['http://store.is.autonavi.com/showpic/8ad90bfdb11106c33cd9ebb1a0462dd8','http://store.is.autonavi.com/showpic/19e3dfcce147564ec96bf501396f5776','http://store.is.autonavi.com/showpic/80b09e5a9000ac5fdcfc9c7a99d0ba7c'], addr:'科技东路10号超声科技大厦B座', hours:null,
+   lng:116.715279, lat:23.388967, photos:['http://store.is.autonavi.com/showpic/8ad90bfdb11106c33cd9ebb1a0462dd8','http://store.is.autonavi.com/showpic/19e3dfcce147564ec96bf501396f5776','http://store.is.autonavi.com/showpic/80b09e5a9000ac5fdcfc9c7a99d0ba7c'], amap:{r:4.3,c:21,o:'08:30-21:00'}, addr:'科技东路10号超声科技大厦B座', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['鱼丸','鱼册'],
    note:'清单三个👍，手工鱼丸弹牙，汤底清。'},
 
@@ -534,19 +534,19 @@ const STORES = [
 
   {id:'stL5', city:'汕头', name:'反沙芋头', branch:'', short:'反沙芋头',
    rating:null, rank:1, cat:'甜品', area:'金平区',
-   lng:116.700980, lat:23.369814, addr:'金平区（商圈定位）', hours:null,
+   lng:116.700980, lat:23.369814, amap:{r:4.6,c:15,o:'09:00-22:30'}, addr:'金平区（商圈定位）', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['反沙芋头'],
    note:'清单一个👍，糖霜裹芋条，现做才脆。'},
 
   {id:'stL6', city:'汕头', name:'老胡甜汤', branch:'番薯甜汤', short:'老胡甜汤',
    rating:null, rank:2, cat:'甜品', area:'金平区',
-   lng:116.705788, lat:23.363820, addr:'梅园3栋102房', hours:null,
+   lng:116.705788, lat:23.363820, amap:{r:4.6,c:17,o:'10:00-23:00'}, addr:'梅园3栋102房', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['番薯甜汤'],
    note:'清单特别写了番薯甜汤，冬天喝一碗很暖。'},
 
   {id:'stL7', city:'汕头', name:'行运龙凤茶楼', branch:'早茶', short:'行运龙凤',
    rating:null, rank:2, cat:'粤式早茶', area:'金平区',
-   lng:116.738204, lat:23.375353, photos:['https://store.is.autonavi.com/showpic/f77cb8662103a0f80000003078356757?type=pic','https://store.is.autonavi.com/showpic/78a15c69b5bfbd750000002314408899?type=pic','https://aos-comment.amap.com/B0HB4SAAXZ/comment/C6A6DF6E_8E3D_4331_A40A_D74478B1AE9C_L0_001_1500_200_1769589097908_33600582.jpg'], addr:'珠池路59号清华熙园10栋401', hours:null,
+   lng:116.738204, lat:23.375353, photos:['https://store.is.autonavi.com/showpic/f77cb8662103a0f80000003078356757?type=pic','https://store.is.autonavi.com/showpic/78a15c69b5bfbd750000002314408899?type=pic','https://aos-comment.amap.com/B0HB4SAAXZ/comment/C6A6DF6E_8E3D_4331_A40A_D74478B1AE9C_L0_001_1500_200_1769589097908_33600582.jpg'], amap:{r:4.8,c:81,o:'08:00-14:30 17:00-21:00'}, addr:'珠池路59号清华熙园10栋401', hours:null,
    tags:['攻略清单提及','暂无点评数据'], dishes:['早茶','虾饺','凤爪'],
    note:'清单两个👍，想喝早茶时可以排进早上的一站。'},
 
@@ -654,13 +654,15 @@ function renderList(){
   }
   el.innerHTML = rows.map(s => {
     const selIdx = state.sel.indexOf(s.id);
-    const open = isOpen(s.hours);
+    const open = isOpen(s.amap ? s.amap.o : s.hours);
     const meta = s.rating != null
       ? `${starsHTML(s.rating)}<b>${s.rating.toFixed(1)}</b><span>· ${s.reviews} 条 · ¥${s.price}/人</span>`
       : `${rankHTML(s.rank)}<span>· 攻略清单 · 暂无点评数据</span>`;
     const pill = s.rating != null
       ? `<div class="pill ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</div>`
-      : `<div class="pill mark">清单推荐</div>`;
+      : (s.amap
+          ? `<div class="pill mark">高德 ${s.amap.r.toFixed(1)}</div>`
+          : `<div class="pill mark">清单推荐</div>`);
     return `<button class="card ${selIdx >= 0 ? 'sel' : ''}" data-id="${s.id}" style="--dotc:${ratingColor(s.rating)}">
       <div class="c-main">
         <div class="c-name">${s.name}${s.branch ? `<span class="c-branch">${s.branch}</span>` : ''}</div>
@@ -873,7 +875,7 @@ function renderDetail(){
   const el = document.getElementById('detail');
   if (!state.sel.length || !state.detailOpen){ el.hidden = true; el.innerHTML = ''; return; }
   const s = byId(state.sel[state.sel.length - 1]);
-  const open = isOpen(s.hours);
+  const open = isOpen(s.amap ? s.amap.o : s.hours);
   const selIdx = state.sel.indexOf(s.id);
   const rated = s.rating != null;
 
@@ -882,13 +884,22 @@ function renderDetail(){
        <div>${starsHTML(s.rating)}
          <div class="d-score-sub">${s.reviews} 条点评 · 人均 ¥${s.price}</div>
        </div>`
-    : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
-       <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`;
+    : (s.amap
+      ? `<div class="d-num">${s.amap.r.toFixed(1)}</div>
+         <div>${starsHTML(s.amap.r)}
+           <div class="d-score-sub">高德地图评分 · 人均 ¥${s.amap.c} · 暂无大众点评评分</div>
+         </div>`
+      : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
+         <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`);
 
   const hoursRow = rated
     ? `<div class="d-row"><div class="k">营业时间</div>
          <div class="v">${s.hours}<span class="open-tag ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</span></div></div>`
-    : `<div class="d-row"><div class="k">营业时间</div><div class="v">清单未标注，建议现场确认</div></div>`;
+    : (s.amap
+      ? `<div class="d-row"><div class="k">营业时间</div>
+           <div class="v">${s.amap.o}<span class="open-tag ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</span>
+             <span style="font-size:10.5px;color:var(--ink3)">· 高德</span></div></div>`
+      : `<div class="d-row"><div class="k">营业时间</div><div class="v">清单未标注，建议现场确认</div></div>`);
 
   el.hidden = false;
   el.innerHTML = `
