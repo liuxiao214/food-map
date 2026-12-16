@@ -1898,19 +1898,17 @@ document.getElementById('detail').addEventListener('click', e => {
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
   const act = btn.dataset.act;
-  const cur = state.sel[state.sel.length - 1];
+  const curId = state.sel[state.sel.length - 1];
+  const cur = curId ? byId(curId) : null;
   if (act === 'close'){ state.preview = null; state.detailOpen = false; renderAll(); }
   if (act === 'addpreview' && state.preview) addCandidate(state.preview);
   if (act === 'clear'){ state.sel = []; state.detailOpen = false; renderAll(); }
   if (act === 'start'){
-    const last = state.sel[state.sel.length - 1];
-    state.sel = [last];
-    state.detailOpen = true;
-    renderAll();
+    if (curId){ state.sel = [curId]; state.detailOpen = true; renderAll(); }
   }
   if (act === 'edit' && cur) openForm(cur);
   if (act === 'share' && cur) openShare([cur.id]);
-  if (act === 'del' && cur) removeShop(cur.id);
+  if (act === 'del' && curId) removeShop(curId);
 });
 
 document.getElementById('routecard').addEventListener('click', e => {
