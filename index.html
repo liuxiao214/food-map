@@ -83,13 +83,20 @@
   .cg-sec{font-size:11px;letter-spacing:1px;color:var(--orange);font-weight:700;margin:16px 0 8px}
   .cg-cities{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .cg-city{
-    border:1px solid var(--line);background:#fffdf8;border-radius:14px;padding:12px 14px;
+    position:relative;border:1px solid var(--line);background:#fffdf8;border-radius:14px;padding:12px 14px;
     text-align:left;cursor:pointer;transition:.18s
   }
   .cg-city:hover{border-color:#e2a367;box-shadow:0 6px 16px rgba(60,40,20,.1);transform:translateY(-1px)}
-  .cg-city b{display:block;font-size:15px;color:var(--ink);margin-bottom:3px}
+  .cg-city b{display:block;font-size:15px;color:var(--ink);margin-bottom:3px;padding-right:26px}
   .cg-city span{font-size:11px;color:var(--ink3)}
   .cg-city.mine b{color:#4b5bab}
+  .cg-del{
+    position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;
+    border:1px solid var(--line);background:#fff;color:var(--ink3);font-size:14px;line-height:1;
+    cursor:pointer;display:grid;place-items:center;transition:.15s;padding:0
+  }
+  .cg-del:hover{background:var(--red);border-color:var(--red);color:#fff}
+  .cg-city.mine{padding-right:40px}
   .cg-search input{
     width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;
     font-size:13.5px;color:var(--ink);outline:none
@@ -337,6 +344,29 @@
     margin-top:16px;padding:10px 12px;border-radius:12px;background:#f7f2e8;
     font-size:11.5px;line-height:1.7;color:var(--ink2);border-left:3px solid #e3cfae
   }
+  .d-mynote{
+    margin-top:12px;padding:11px 12px 10px;border-radius:12px;background:#fff;
+    border:1px solid #ecdcc2;box-shadow:0 4px 14px rgba(120,90,50,.06)
+  }
+  .d-mynote .mn-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .d-mynote label{font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.3px}
+  .d-mynote .mn-status{font-size:10.5px;color:#a9987d;white-space:nowrap}
+  .d-mynote .mn-status.saved{color:#4e8a63}
+  .d-mynote textarea{
+    width:100%;box-sizing:border-box;display:block;border:1px solid var(--line);border-radius:10px;
+    padding:9px 10px;font-family:inherit;font-size:13px;line-height:1.65;color:var(--ink);
+    background:#fdfaf4;resize:vertical;min-height:62px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s
+  }
+  .d-mynote textarea:focus{border-color:#d8b483;background:#fff;box-shadow:0 0 0 3px rgba(216,180,131,.18)}
+  .d-mynote .mn-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .d-mynote .mn-tip{font-size:10.5px;color:#b0a28c}
+  .d-mynote .mn-save{
+    border:0;background:var(--red);color:#fff;font-size:12.5px;font-weight:650;
+    padding:8px 18px;border-radius:9px;cursor:pointer;transition:.15s
+  }
+  .d-mynote .mn-save:hover{filter:brightness(1.06)}
+  .d-mynote .mn-save:active{transform:scale(.96)}
+  @media (max-width:640px){ .d-mynote textarea{font-size:16px} }
   .d-actions{display:flex;gap:8px;margin-top:18px}
   .d-actions button{
     flex:1;padding:11px;border-radius:12px;border:0;background:var(--red);color:#fff;
@@ -457,16 +487,35 @@
     .mapwrap{order:1;height:60dvh;min-height:380px}
     .sidebar{order:2;border-right:0;border-top:1px solid var(--line);height:auto}
     .list{max-height:none;overflow:visible}
+    /* 详情改为相对视口的底部抽屉：在列表或地图任意滚动位置点店，当前屏直接可见，不用回顶部找 */
     .detail{
-      position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;max-height:64%;
-      border-radius:20px 20px 0 0;box-shadow:0 -12px 34px rgba(58,44,28,.2);z-index:8;
-      border-left:0;padding:18px 18px 30px
+      position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:84dvh;
+      border-radius:20px 20px 0 0;box-shadow:0 -12px 34px rgba(58,44,28,.28);z-index:120;
+      border-left:0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));
+      overscroll-behavior:contain;-webkit-overflow-scrolling:touch
     }
-    .routecard{width:auto;left:12px;right:12px;top:60px;bottom:auto;z-index:5}
-    .hint{top:auto;bottom:14px;z-index:6;max-width:calc(100% - 24px);white-space:normal;text-align:center;line-height:1.5;font-size:11.5px;padding:7px 14px}
+    .detail::before{
+      content:"";display:block;width:38px;height:4px;border-radius:4px;background:#ddcdb6;
+      margin:2px auto 12px;flex:none
+    }
+    /* 路线卡同样固定在当前视口底部；两店路线出现时详情让位 */
+    .routecard{
+      position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+      top:auto;width:auto;max-height:72dvh;overflow-y:auto;z-index:120
+    }
+    .mapwrap:has(.routecard:not([hidden])) .detail{display:none}
+    /* 抽屉/路线卡打开时隐藏地图悬浮层与缩放控件，避免层级穿插 */
     .mapwrap:has(.detail:not([hidden])) .hint{display:none}
     .mapwrap:has(.routecard:not([hidden])) .hint{display:none}
+    .mapwrap:has(.detail:not([hidden])) .nbbar,
+    .mapwrap:has(.routecard:not([hidden])) .nbbar{display:none}
+    .mapwrap:has(.detail:not([hidden])) .leaflet-control-container,
+    .mapwrap:has(.routecard:not([hidden])) .leaflet-control-container{display:none}
     .mapnote{display:none}
+    .hint{
+      bottom:14px;max-width:calc(100% - 24px);white-space:normal;text-align:center;
+      line-height:1.5;font-size:11.5px;padding:7px 14px
+    }
     .topbar{gap:8px;padding:10px 12px}
     .spacer{display:none}
     .brand{flex:1;min-width:0;overflow:hidden}
@@ -519,7 +568,7 @@
     <div class="cg-results" id="cgResults"></div>
     <p class="cg-tip">
       潮州、汕头收录了完整美食清单；其他城市可从空白开始，用地图上的
-      「◎ 附近好店」扫店，或搜索店名一键加入。
+      「◎ 附近好店」扫店，或搜索店名一键加入。自己添加的城市，点卡片右上角 × 可删除。
     </p>
   </div>
 </div>
@@ -914,6 +963,19 @@ function loadMine(){
 function saveMine(){
   try{ localStorage.setItem(MINE_KEY, JSON.stringify(MINE)); }catch(e){}
 }
+
+/* 个人备注：内置店和网友店都能写，按店铺 id 独立存本机，不进分享链接/备份 */
+const NOTES_KEY = 'chaoshan_foodmap_notes_v1';
+let NOTES = loadNotes();
+function loadNotes(){
+  try{
+    const o = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }catch(e){ return {}; }
+}
+function saveNotes(){
+  try{ localStorage.setItem(NOTES_KEY, JSON.stringify(NOTES)); }catch(e){}
+}
 function rebuildShops(){
   const mineIds = new Set(MINE.map(s => s.id));
   SHOPS = STORES.filter(s => !mineIds.has(s.id)).concat(MINE);
@@ -1252,8 +1314,10 @@ function renderCityGate(){
     const desc = n
       ? `${n} 家店${mine ? ` · 含你添加的 ${mine} 家` : ''}`
       : '还没有店铺，可用「附近好店」扫店';
-    return `<button class="cg-city ${BUILTIN_CITIES.includes(c) ? '' : 'mine'}" data-cgpick="${esc(c)}">
-      <b>${esc(c)}</b><span>${desc}</span></button>`;
+    const custom = !!CITIES[c].custom;
+    return `<div class="cg-city ${custom ? 'mine' : ''}" data-cgpick="${esc(c)}" role="button" tabindex="0">
+      ${custom ? `<button type="button" class="cg-del" data-cgdel="${esc(c)}" title="删除这个城市" aria-label="删除城市 ${esc(c)}">×</button>` : ''}
+      <b>${esc(c)}</b><span>${desc}</span></div>`;
   }).join('');
 }
 
@@ -1321,6 +1385,35 @@ function addCity(name, lat, lng){
   }
   toast(`已添加城市「${name}」`);
   pickCity(name);
+}
+
+/* 删除用户自建城市：内置城市不允许删；该城下网友店与个人备注一并清除 */
+function deleteCity(name){
+  if (!CITIES[name] || !CITIES[name].custom || BUILTIN_CITIES.includes(name)) return;
+  const ids = MINE.filter(s => s.city === name).map(s => s.id);
+  const msg = ids.length
+    ? `删除城市「${name}」？该城市下你添加的 ${ids.length} 家店和个人备注会一并从本机删除，不可恢复。`
+    : `删除你添加的城市「${name}」？`;
+  if (!confirm(msg)) return;
+  MINE = MINE.filter(s => s.city !== name);
+  ids.forEach(id => { delete NOTES[id]; });
+  saveMine(); saveNotes();
+  delete CITIES[name]; saveCities();
+  if (state.city === name){
+    state.city = CITIES['潮州'] ? '潮州' : Object.keys(CITIES)[0];
+    try{ localStorage.setItem(LASTCITY_KEY, state.city); }catch(e){}
+    state.sel = []; state.q = ''; state.gaode = []; state.preview = null;
+    if (state.nearby && state.nearby.on) exitNearby();
+    rebuildShops();
+    closeCityGate();
+    renderAll();
+    fitCity();
+  } else {
+    rebuildShops();
+    renderTabs(); renderStats(); renderCityGate();
+  }
+  renderCityGate();
+  toast(`已删除城市「${name}」`);
 }
 
 function renderStats(){
@@ -1693,17 +1786,28 @@ function renderDetail(){
       ${s.dishes.length ? `<div class="d-row"><div class="k">推荐菜</div><div class="v"><div class="chips">${s.dishes.map(t => `<span class="chip dish">${t}</span>`).join('')}</div></div></div>` : ''}
     </div>
     ${s.note ? `<div class="d-note">${s.note}</div>` : ''}
+    <div class="d-mynote">
+      <div class="mn-head">
+        <label for="dNoteInput">我的备注</label>
+        <span class="mn-status" id="dNoteStatus">${NOTES[s.id] ? '已保存在本机' : '仅保存在本机'}</span>
+      </div>
+      <textarea id="dNoteInput" rows="3" placeholder="记录吃法、排队情况、二刷建议…">${esc(NOTES[s.id] || '')}</textarea>
+      <div class="mn-foot">
+        <span class="mn-tip">私人备注，不会随分享链接发出</span>
+        <button type="button" class="mn-save" data-act="savenote">保存备注</button>
+      </div>
+    </div>
     <div class="d-actions">
       <button data-act="start">从这家出发</button>
       <button class="ghost" data-act="clear">清除选择</button>
     </div>
     ${s.user ? `<div class="d-actions" style="margin-top:8px">
-      <button class="ghost" data-act="edit">编辑</button>
       <button class="ghost" data-act="share">分享这家</button>
       <button class="ghost" data-act="del" style="color:var(--red)">删除</button>
     </div>` : ''}
     <a class="d-dp" href="https://m.dianping.com/search/keyword/0/0_${encodeURIComponent(s.name)}"
        target="_blank" rel="noopener">在大众点评查看这家店 →</a>`;
+  el.scrollTop = 0;
 }
 
 /* 高德候选店预览：与已有店铺同一个详情面板样式，看完再决定是否加入 */
@@ -1747,6 +1851,7 @@ function renderPreviewDetail(el, c){
     </div>
     <a class="d-dp" href="https://m.dianping.com/search/keyword/0/0_${encodeURIComponent(c.name)}"
        target="_blank" rel="noopener">在大众点评查看这家店 →</a>`;
+  el.scrollTop = 0;
 }
 
 function renderRouteCard(){
@@ -1849,12 +1954,20 @@ document.getElementById('cityTabs').addEventListener('click', e => {
 document.getElementById('addCityBtn').addEventListener('click', openCityGate);
 document.getElementById('cgInput').addEventListener('input', e => searchCity(e.target.value));
 document.getElementById('cityGate').addEventListener('click', e => {
+  const del = e.target.closest('[data-cgdel]');
+  if (del){ e.stopPropagation(); deleteCity(del.dataset.cgdel); return; }
   const pick = e.target.closest('[data-cgpick]');
   if (pick){ pickCity(pick.dataset.cgpick); return; }
   const add = e.target.closest('[data-cgnew]');
   if (add){
     addCity(add.dataset.cgnew, +add.dataset.lat, +add.dataset.lng);
   }
+});
+document.getElementById('cityGate').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (e.target.closest('[data-cgdel]')) return;
+  const pick = e.target.closest('[data-cgpick]');
+  if (pick){ e.preventDefault(); pickCity(pick.dataset.cgpick); }
 });
 
 document.getElementById('search').addEventListener('input', e => {
@@ -1906,9 +2019,38 @@ document.getElementById('detail').addEventListener('click', e => {
   if (act === 'start'){
     if (curId){ state.sel = [curId]; state.detailOpen = true; renderAll(); }
   }
-  if (act === 'edit' && cur) openForm(cur);
+  if (act === 'savenote' && curId) persistNote(curId, true);
   if (act === 'share' && cur) openShare([cur.id]);
   if (act === 'del' && curId) removeShop(curId);
+});
+
+/* 个人备注：输入防抖自动存、失焦立即存、按钮显式保存 */
+let noteSaveTimer = null;
+function persistNote(id, loud){
+  const ta = document.getElementById('dNoteInput');
+  if (!ta || !id) return;
+  const v = ta.value.trim();
+  if (v) NOTES[id] = v; else delete NOTES[id];
+  saveNotes();
+  const st = document.getElementById('dNoteStatus');
+  if (st){
+    st.textContent = v ? '已保存到本机 ✓' : '仅保存在本机';
+    st.classList.toggle('saved', !!v);
+  }
+  if (loud) toast(v ? '个人备注已保存' : '备注已清空');
+}
+document.getElementById('detail').addEventListener('input', e => {
+  if (e.target.id !== 'dNoteInput') return;
+  const st = document.getElementById('dNoteStatus');
+  if (st){ st.textContent = '编辑中…'; st.classList.remove('saved'); }
+  clearTimeout(noteSaveTimer);
+  const id = state.sel[state.sel.length - 1];
+  noteSaveTimer = setTimeout(() => persistNote(id, false), 500);
+});
+document.getElementById('detail').addEventListener('focusout', e => {
+  if (e.target.id !== 'dNoteInput') return;
+  clearTimeout(noteSaveTimer);
+  persistNote(state.sel[state.sel.length - 1], false);
 });
 
 document.getElementById('routecard').addEventListener('click', e => {
@@ -2123,6 +2265,7 @@ function removeShop(id){
   if (!s || !s.user) return;
   if (!confirm(`删除「${s.name}」？只会删你这台设备上的记录。`)) return;
   MINE = MINE.filter(x => x.id !== id);
+  delete NOTES[id]; saveNotes();
   saveMine(); rebuildShops();
   state.sel = state.sel.filter(x => x !== id);
   renderAll();
