@@ -46,12 +46,66 @@
   .brand h1{margin:0;font-size:17px;letter-spacing:.6px}
   .brand p{margin:3px 0 0;font-size:12px;color:var(--ink3);letter-spacing:.2px}
   .spacer{flex:1}
-  .city-tabs{display:flex;gap:4px;background:#efe7d9;padding:4px;border-radius:12px}
+  .city-tabs-wrap{display:flex;align-items:center;gap:4px;min-width:0;max-width:52vw}
+  .city-tabs{display:flex;gap:4px;background:#efe7d9;padding:4px;border-radius:12px;overflow-x:auto;min-width:0;scrollbar-width:none}
+  .city-tabs::-webkit-scrollbar{display:none}
   .city-tabs button{
-    border:0;background:transparent;padding:8px 18px;border-radius:9px;
-    font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer;transition:.22s
+    border:0;background:transparent;padding:8px 14px;border-radius:9px;white-space:nowrap;
+    font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer;transition:.22s;flex:none
   }
   .city-tabs button.on{background:#fff;color:var(--red);box-shadow:0 4px 10px rgba(58,44,28,.12)}
+  .addcty{
+    flex:none;border:1px dashed #d8c6a8;background:#fffaf2;color:var(--ink3);
+    width:30px;height:30px;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;
+    display:grid;place-items:center;transition:.18s
+  }
+  .addcty:hover{border-color:#e2a367;color:var(--orange);background:#fff}
+
+  /* ---------- 城市选择页 ---------- */
+  .citygate{
+    position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;
+    padding:18px;background:linear-gradient(160deg,#fdf6ea 0%,#f6ead6 55%,#efdfc7 100%);
+    overflow-y:auto
+  }
+  .citygate.on{display:flex}
+  .cg-card{
+    width:430px;max-width:100%;background:var(--paper);border-radius:22px;padding:26px 22px 22px;
+    box-shadow:0 26px 64px rgba(60,40,20,.22);border:1px solid var(--line);
+    animation:rise2 .28s ease both;margin:auto
+  }
+  .cg-logo{
+    width:52px;height:52px;border-radius:16px;background:linear-gradient(140deg,#c0372c,#e2913f);
+    color:#fff;font-size:24px;font-weight:700;display:grid;place-items:center;
+    box-shadow:0 10px 24px rgba(192,55,44,.3);margin-bottom:14px
+  }
+  .cg-card h2{margin:0;font-size:21px;letter-spacing:.5px;color:var(--ink)}
+  .cg-sub{margin:6px 0 20px;font-size:12.5px;color:var(--ink3)}
+  .cg-sec{font-size:11px;letter-spacing:1px;color:var(--orange);font-weight:700;margin:16px 0 8px}
+  .cg-cities{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .cg-city{
+    border:1px solid var(--line);background:#fffdf8;border-radius:14px;padding:12px 14px;
+    text-align:left;cursor:pointer;transition:.18s
+  }
+  .cg-city:hover{border-color:#e2a367;box-shadow:0 6px 16px rgba(60,40,20,.1);transform:translateY(-1px)}
+  .cg-city b{display:block;font-size:15px;color:var(--ink);margin-bottom:3px}
+  .cg-city span{font-size:11px;color:var(--ink3)}
+  .cg-city.mine b{color:#4b5bab}
+  .cg-search input{
+    width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    font-size:13.5px;color:var(--ink);outline:none
+  }
+  .cg-search input:focus{border-color:#e2a367;box-shadow:0 0 0 3px rgba(226,145,63,.14)}
+  .cg-results{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .cg-results:empty{display:none}
+  .cg-res{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;
+    border:1px solid var(--line);background:#fffdf8;cursor:pointer;font-size:13px;color:var(--ink);
+    text-align:left;transition:.16s
+  }
+  .cg-res:hover{border-color:#e2a367;background:#fff8ee}
+  .cg-res small{margin-left:auto;font-size:10.5px;color:var(--ink3);flex:none}
+  .cg-msg{font-size:12px;color:var(--ink3);padding:8px 2px}
+  .cg-tip{margin:18px 0 0;font-size:11px;line-height:1.7;color:var(--ink3);border-top:1px dashed var(--line);padding-top:12px}
   .stats{display:flex;gap:14px;padding-left:18px;border-left:1px solid var(--line)}
   .stat b{display:block;font-size:16px;line-height:1.1}
   .stat span{font-size:11px;color:var(--ink3)}
@@ -417,8 +471,9 @@
     .spacer{display:none}
     .brand{flex:1;min-width:0;overflow:hidden}
     .brand h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .city-tabs{flex:none}
+    .city-tabs-wrap{max-width:calc(100vw - 150px);flex:none}
     .city-tabs button{padding:7px 11px;font-size:12.5px}
+    .city-tabs .cnt{display:none}
     .logo{width:38px;height:38px;font-size:18px;border-radius:12px}
     .stats{display:none}
     .topbar{padding:10px 14px;gap:10px}
@@ -440,9 +495,34 @@
     <p>收藏清单 · 大众点评评分整理 · 步行路线规划</p>
   </div>
   <div class="spacer"></div>
-  <div class="city-tabs" id="cityTabs"></div>
+  <div class="city-tabs-wrap">
+    <div class="city-tabs" id="cityTabs"></div>
+    <button class="addcty" id="addCityBtn" title="切换或添加城市">＋</button>
+  </div>
   <div class="stats" id="stats"></div>
 </header>
+
+<!-- 城市选择：先选城市，再进入地图 -->
+<div class="citygate on" id="cityGate">
+  <div class="cg-card">
+    <div class="cg-logo">潮</div>
+    <h2>潮汕美食地图</h2>
+    <p class="cg-sub">先选一个城市开始 · 其他城市可搜索添加</p>
+
+    <div class="cg-sec">已收录</div>
+    <div class="cg-cities" id="cgCities"></div>
+
+    <div class="cg-sec">搜索其他城市</div>
+    <div class="cg-search">
+      <input id="cgInput" type="search" placeholder="输入城市名，如 佛山 / 厦门 / 广州" autocomplete="off" />
+    </div>
+    <div class="cg-results" id="cgResults"></div>
+    <p class="cg-tip">
+      潮州、汕头收录了完整美食清单；其他城市可从空白开始，用地图上的
+      「◎ 附近好店」扫店，或搜索店名一键加入。
+    </p>
+  </div>
+</div>
 
 <main>
   <aside class="sidebar">
@@ -737,6 +817,31 @@ const CITIES = {
   '潮州': { center:[23.6615, 116.6195], zoom:13 },
   '汕头': { center:[23.3660, 116.7000], zoom:13 }
 };
+/* 内置城市（有完整清单），其余城市由用户搜索添加 */
+const BUILTIN_CITIES = ['潮州', '汕头'];
+
+/* =========================================================
+   城市：选择、搜索添加、持久化
+   ========================================================= */
+const CITIES_KEY = 'chaoshan_foodmap_cities_v1';
+const LASTCITY_KEY = 'chaoshan_foodmap_lastcity_v1';
+
+function loadCities(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(CITIES_KEY) || '[]');
+    arr.forEach(c => {
+      if (!c || !c.name || CITIES[c.name]) return;
+      if (!isFinite(c.lat) || !isFinite(c.lng)) return;
+      CITIES[c.name] = { center:[c.lat, c.lng], zoom:13, custom:true };
+    });
+  } catch(e){}
+}
+function saveCities(){
+  const custom = Object.keys(CITIES)
+    .filter(n => CITIES[n].custom)
+    .map(n => ({ name:n, lat:CITIES[n].center[0], lng:CITIES[n].center[1] }));
+  try{ localStorage.setItem(CITIES_KEY, JSON.stringify(custom)); } catch(e){}
+}
 
 /* =========================================================
    状态与工具
@@ -763,9 +868,21 @@ function normUser(s){
   const name = String(s.name || '').trim() || '未命名店铺';
   const rating = Number(s.rating) || 0;
   const price = Number(s.price) || 0;
+  const lng = Number(s.lng), lat = Number(s.lat);
+  /* 城市：优先用传入的合法城市名；遇到没注册过的城市（如收到别人分享的外地店），
+     用该店坐标兜底注册，避免被错误归到当前城市 */
+  let city = String(s.city || '').trim();
+  if (!city || !CITIES[city]){
+    if (city && isFinite(lng) && isFinite(lat) && city !== '未标注'){
+      CITIES[city] = { center:[lat, lng], zoom:13, custom:true };
+      saveCities();
+    } else {
+      city = CITIES[state.city] ? state.city : '潮州';
+    }
+  }
   return {
     id: s.id || ('u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
-    city: s.city === '汕头' ? '汕头' : '潮州',
+    city,
     name,
     branch: s.branch || '',
     short: (s.short || name).slice(0, 6),
@@ -774,8 +891,7 @@ function normUser(s){
     price,
     cat: s.cat || '网友推荐',
     area: s.area || '网友标注',
-    lng: Number(s.lng),
-    lat: Number(s.lat),
+    lng, lat,
     addr: s.addr || '',
     hours: s.hours || null,
     tags: Array.isArray(s.tags) && s.tags.length ? s.tags.slice() : ['网友添加'],
@@ -842,7 +958,7 @@ function loadAMap(){
   window._AMapSecurityConfig = { securityJsCode: AMAP_SECRET };
   _amapP = new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = `https://webapi.amap.com/maps?v=2.0&key=${AMAP_KEY}&plugin=AMap.PlaceSearch`;
+    s.src = `https://webapi.amap.com/maps?v=2.0&key=${AMAP_KEY}&plugin=AMap.PlaceSearch,AMap.DistrictSearch`;
     s.onload = () => resolve(window.AMap);
     s.onerror = () => { _amapP = null; reject(new Error('amap')); };
     document.head.appendChild(s);
@@ -860,7 +976,7 @@ function poiToCandidate(p){
     cat = parts[parts.length - 1] || parts[0] || '';
   }
   const city = p.cityname
-    ? (p.cityname.includes('潮州') ? '潮州' : (p.cityname.includes('汕头') ? '汕头' : state.city))
+    ? (Object.keys(CITIES).find(n => p.cityname.includes(n)) || state.city)
     : state.city;
   return {
     id: p.id,
@@ -1107,8 +1223,104 @@ function renderTabs(){
   const el = document.getElementById('cityTabs');
   el.innerHTML = Object.keys(CITIES).map(c => {
     const n = SHOPS.filter(s => s.city === c).length;
-    return `<button data-city="${c}" class="${state.city === c ? 'on' : ''}">${c} · ${n}</button>`;
+    return `<button data-city="${c}" class="${state.city === c ? 'on' : ''}">${esc(c)}<span class="cnt">${n ? ' · ' + n : ''}</span></button>`;
   }).join('');
+}
+
+/* =========================================================
+   城市选择页
+   ========================================================= */
+let cgTimer = null;
+
+function openCityGate(){
+  renderCityGate();
+  document.getElementById('cityGate').classList.add('on');
+  document.getElementById('cgInput').value = '';
+  document.getElementById('cgResults').innerHTML = '';
+  setTimeout(() => document.getElementById('cgInput').focus(), 120);
+}
+
+function closeCityGate(){
+  document.getElementById('cityGate').classList.remove('on');
+}
+
+function renderCityGate(){
+  const box = document.getElementById('cgCities');
+  box.innerHTML = Object.keys(CITIES).map(c => {
+    const n = SHOPS.filter(s => s.city === c).length;
+    const mine = SHOPS.filter(s => s.city === c && s.user).length;
+    const desc = n
+      ? `${n} 家店${mine ? ` · 含你添加的 ${mine} 家` : ''}`
+      : '还没有店铺，可用「附近好店」扫店';
+    return `<button class="cg-city ${BUILTIN_CITIES.includes(c) ? '' : 'mine'}" data-cgpick="${esc(c)}">
+      <b>${esc(c)}</b><span>${desc}</span></button>`;
+  }).join('');
+}
+
+function pickCity(name){
+  if (!CITIES[name]) return;
+  state.city = name;
+  state.sel = []; state.q = ''; state.gaode = []; state.preview = null;
+  if (state.nearby.on) exitNearby();
+  const input = document.getElementById('search'); if (input) input.value = '';
+  try{ localStorage.setItem(LASTCITY_KEY, name); } catch(e){}
+  closeCityGate();
+  renderAll();
+  fitCity();
+}
+
+/* 用高德行政区搜索加城市（name + 中心坐标） */
+function searchCity(keyword){
+  const kw = keyword.trim();
+  const r = document.getElementById('cgResults');
+  if (!kw){ r.innerHTML = ''; return; }
+  // 先匹配已收录
+  const hit = Object.keys(CITIES).filter(n => n.includes(kw));
+  if (hit.length){
+    r.innerHTML = hit.map(n => `<button class="cg-res" data-cgpick="${esc(n)}">
+      ${esc(n)}<small>已收录</small></button>`).join('');
+  } else {
+    r.innerHTML = `<div class="cg-msg">正在高德搜索「${esc(kw)}」…</div>`;
+  }
+  clearTimeout(cgTimer);
+  cgTimer = setTimeout(() => queryDistrict(kw, hit.length > 0), 350);
+}
+
+async function queryDistrict(kw, keepListed){
+  let AMap;
+  try { AMap = await loadAMap(); }
+  catch(e){
+    const r = document.getElementById('cgResults');
+    if (r && document.getElementById('cgInput').value.trim() === kw)
+      r.innerHTML = `<div class="cg-msg">高德服务加载失败，请检查网络</div>`;
+    return;
+  }
+  const ds = new AMap.DistrictSearch({ level:'city', subdistrict:0, extensions:'base' });
+  ds.search(kw, (status, result) => {
+    const input = document.getElementById('cgInput');
+    if (!input || input.value.trim() !== kw) return;
+    const r = document.getElementById('cgResults');
+    const list = (status === 'complete' && result && result.districtList) ? result.districtList : [];
+    const rows = list
+      .filter(d => d && d.name && d.center && !CITIES[d.name])
+      .map(d => {
+        return `<button class="cg-res" data-cgnew="${esc(d.name)}" data-lat="${d.center.lat}" data-lng="${d.center.lng}">
+          ${esc(d.name)}<small>添加并进入</small></button>`;
+      }).join('');
+    const ali = keepListed ? r.querySelectorAll('[data-cgpick]') : [];
+    const aliasHTML = Array.from(ali).map(b => b.outerHTML).join('');
+    r.innerHTML = (aliasHTML + rows) || `<div class="cg-msg">没搜到「${esc(kw)}」这个城市</div>`;
+  });
+}
+
+function addCity(name, lat, lng){
+  if (!name || !isFinite(lat) || !isFinite(lng)) return;
+  if (!CITIES[name]){
+    CITIES[name] = { center:[lat, lng], zoom:13, custom:true };
+    saveCities();
+  }
+  toast(`已添加城市「${name}」`);
+  pickCity(name);
 }
 
 function renderStats(){
@@ -1158,7 +1370,9 @@ function renderList(){
   /* 关键词搜索：列表里没有，去高德找，一键加入（信息自动取，无需手填） */
   if (q) html += renderGaodeSection(q, rows.length);
 
-  if (!html) html = `<div class="list-empty">没有匹配的店铺，换个关键词试试</div>`;
+  if (!html) html = q
+    ? `<div class="list-empty">没有匹配的店铺，换个关键词试试</div>`
+    : `<div class="list-empty">${esc(state.city)}还没有收录店铺<br/><br/>点左上「◎ 附近好店」在地图上扫一圈，<br/>或在上方搜索店名一键加入。</div>`;
   el.innerHTML = html;
 }
 
@@ -1275,10 +1489,15 @@ function initMap(){
   fitCity();
 }
 
-/* 视角覆盖当前城市的全部店铺 */
+/* 视角覆盖当前城市的全部店铺；无店铺时定位到城市中心 */
 function fitCity(){
   if (!map) return;
   const pts = SHOPS.filter(s => s.city === state.city).map(gcj);
+  if (!pts.length){
+    const c = CITIES[state.city] || CITIES['潮州'];
+    map.setView(c.center, c.zoom);
+    return;
+  }
   map.fitBounds(L.latLngBounds(pts), { padding:[72, 72], maxZoom:15 });
 }
 
@@ -1618,10 +1837,24 @@ document.getElementById('cityTabs').addEventListener('click', e => {
   state.city = btn.dataset.city;
   state.sel = [];
   state.gaode = [];
+  state.preview = null;
   if (state.nearby.on) exitNearby();
+  try{ localStorage.setItem(LASTCITY_KEY, state.city); } catch(err){}
   renderAll();
   fitCity();
   if (state.q.trim()) scheduleGaodeSearch();
+});
+
+/* 城市选择页交互 */
+document.getElementById('addCityBtn').addEventListener('click', openCityGate);
+document.getElementById('cgInput').addEventListener('input', e => searchCity(e.target.value));
+document.getElementById('cityGate').addEventListener('click', e => {
+  const pick = e.target.closest('[data-cgpick]');
+  if (pick){ pickCity(pick.dataset.cgpick); return; }
+  const add = e.target.closest('[data-cgnew]');
+  if (add){
+    addCity(add.dataset.cgnew, +add.dataset.lat, +add.dataset.lng);
+  }
 });
 
 document.getElementById('search').addEventListener('input', e => {
@@ -1819,8 +2052,8 @@ function renderForm(){
     <div class="f-grid">
       <div class="f wide"><label>店名 *</label><input id="fName" value="${esc(d.name)}" placeholder="例如：老陈生腌" /></div>
       <div class="f wide"><label>城市 *</label>
-        <div class="seg" id="fCity">${['潮州', '汕头'].map(c =>
-          `<button data-city="${c}" class="${c === city ? 'on' : ''}">${c}</button>`).join('')}</div>
+        <div class="seg" id="fCity">${Object.keys(CITIES).map(c =>
+          `<button data-city="${esc(c)}" class="${c === city ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>
       </div>
       <div class="f"><label>品类</label><input id="fCat" value="${esc(d.cat)}" placeholder="潮汕菜 / 甜品…" /></div>
       <div class="f"><label>分店 / 招牌</label><input id="fBranch" value="${esc(d.branch)}" placeholder="可选" /></div>
@@ -2049,12 +2282,24 @@ ov.addEventListener('change', e => {
   if (e.target.id === 'importFile' && e.target.files && e.target.files[0]) importMine(e.target.files[0]);
 });
 
+loadCities();
 MINE = loadMine();
 rebuildShops();
 
+/* 记住上次选择的城市 */
+try{
+  const last = localStorage.getItem(LASTCITY_KEY);
+  if (last && CITIES[last]) state.city = last;
+} catch(e){}
+
 initMap();
 renderAll();
+
+const hasShare = /^#s=.+/.test(location.hash || '');
 checkShareHash();
+
+/* 先选城市，再进入地图；带分享链接时先处理分享 */
+if (!hasShare) openCityGate();
 </script>
 </body>
 </html>
