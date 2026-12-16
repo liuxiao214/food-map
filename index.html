@@ -105,7 +105,7 @@
   }
   .list-empty{padding:40px 10px;text-align:center;color:var(--ink3);font-size:12.5px}
   .sec-label{padding:12px 8px 6px;font-size:11px;color:var(--ink3);letter-spacing:.2px}
-  .card.gcard{cursor:default;gap:8px}
+  .card.gcard{cursor:pointer;gap:8px}
   .card.gcard:hover{transform:none;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   .gadd{flex:none;width:36px;height:36px;border-radius:11px;border:0;background:linear-gradient(140deg,#c0372c,#e2913f);color:#fff;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 4px 10px rgba(192,55,44,.25);align-self:center;display:grid;place-items:center}
   .gadd:hover{transform:scale(1.1)}
@@ -738,7 +738,7 @@ const CITIES = {
 /* =========================================================
    状态与工具
    ========================================================= */
-const state = { city:'潮州', sel:[], q:'', detailOpen:false, gaode:[], searching:false,
+const state = { city:'潮州', sel:[], q:'', detailOpen:false, gaode:[], searching:false, preview:null,
   nearby:{ on:false, center:null, radius:500, min:4.5, all:[], results:[], searching:false } };
 
 /* =========================================================
@@ -883,6 +883,7 @@ function scheduleGaodeSearch(){
   if (!q){ state.gaode = []; state.searching = false; renderList(); return; }
   state.searching = true;
   state.gaode = [];
+  state.preview = null;
   renderList();
   _searchTimer = setTimeout(() => gaodeSearch(q), 450);
 }
@@ -923,6 +924,7 @@ function addCandidate(c){
     note: c.tel ? `电话：${c.tel}` : '', photos: c.photos, tags: ['高德搜索添加']
   });
   MINE.push(s); saveMine(); rebuildShops();
+  state.preview = null;
   state.city = s.city; state.sel = [s.id]; state.detailOpen = true;
   renderAll();
   if (!state.nearby.on) fitCity();
@@ -961,6 +963,7 @@ function enterNearby(){
 function exitNearby(){
   const nb = state.nearby;
   nb.on = false; nb.center = null; nb.all = []; nb.results = []; nb.searching = false;
+  state.preview = null;
   if (nbLayer) nbLayer.clearLayers();
   document.getElementById('nbpanel').hidden = true;
   document.getElementById('nbToggle').classList.remove('on');
@@ -971,6 +974,7 @@ function exitNearby(){
 async function nearbySearch(latlng){
   const nb = state.nearby;
   nb.center = latlng; nb.searching = true; nb.all = []; nb.results = [];
+  state.preview = null;
   drawNearby(); renderList();
   let AMap;
   try { AMap = await loadAMap(); }
@@ -1016,13 +1020,10 @@ function drawNearby(){
     const m = L.circleMarker(g, {
       radius:7, color:'#fff', weight:2, fillColor:'#e2913f', fillOpacity:.95
     }).addTo(nbLayer);
-    m.bindPopup(
-      `<b>${esc(c.name)}</b><br>` +
-      `${c.rating ? '★ ' + c.rating.toFixed(1) : '无评分'} · ${esc(c.cat)}${c.price ? ' · ¥' + c.price + '/人' : ''}` +
-      `${c.distance != null ? ' · ' + fmtDist(c.distance) : ''}<br>` +
-      `<span style="color:#8a7a63;font-size:11px">${esc(c.addr || c.area)}</span><br>` +
-      `<a href="javascript:void 0" data-nbadd="${i}" style="color:#c0372c;font-weight:700">＋ 加入我的地图</a>`
-    );
+    m.bindTooltip(`${esc(c.name)}${c.rating ? ' ★' + c.rating.toFixed(1) : ''}`, {
+      direction:'top', offset:[0, -8]
+    });
+    m.on('click', () => openPreview(c));
   });
 }
 
@@ -1037,7 +1038,7 @@ function renderNearbyList(el){
     el.innerHTML = `<div class="list-empty">正在搜索圆心 ${cfg} 内的美食…</div>`;
     return;
   }
-  const head = `<div class="sec-label">圆心 ${cfg}：扫到 ${nb.all.length} 家餐饮，达标 <b>${nb.results.length}</b> 家，点「＋」加入地图</div>`;
+  const head = `<div class="sec-label">圆心 ${cfg}：扫到 ${nb.all.length} 家餐饮，达标 <b>${nb.results.length}</b> 家，点卡片看详情，点「＋」加入</div>`;
   if (!nb.results.length){
     el.innerHTML = head + `<div class="list-empty">没有达标的店，试试调低评分或扩大半径</div>`;
     return;
@@ -1049,7 +1050,7 @@ function renderNearbyList(el){
       `<span>${esc(c.cat)}</span>`,
       c.price ? `<span>¥${c.price}/人</span>` : ''
     ].filter(Boolean).join('');
-    return `<div class="card gcard">
+    return `<div class="card gcard" data-nbview="${i}">
       <div class="c-main">
         <div class="c-name">${esc(c.name)}</div>
         <div class="c-meta">${meta}</div>
@@ -1129,7 +1130,7 @@ function renderList(){
     const selIdx = state.sel.indexOf(s.id);
     const open = isOpen(s.amap ? s.amap.o : s.hours);
     const meta = s.user
-      ? `<span class="utag">${s.tags && s.tags[0] === '高德搜索添加' ? '高德添加' : '网友添加'}</span><span>· ${s.price ? `¥${s.price}/人` : '待补充人均'}</span>`
+      ? `<span class="utag">${s.tags && s.tags[0] === '高德搜索添加' ? '高德添加' : '网友添加'}</span>${s.rating != null ? `<b>★${s.rating.toFixed(1)}</b>` : ''}<span>· ${s.price ? `¥${s.price}/人` : '待补充人均'}</span>`
       : (s.rating != null
         ? `${starsHTML(s.rating)}<b>${s.rating.toFixed(1)}</b><span>· ${s.reviews} 条 · ¥${s.price}/人</span>`
         : `${rankHTML(s.rank)}<span>· 攻略清单 · 暂无点评数据</span>`);
@@ -1164,7 +1165,7 @@ function renderGaodeSection(q, localCount){
     head = `<div class="sec-label">正在高德搜索「${esc(q)}」…</div>`;
   } else if (state.gaode.length){
     const tip = localCount ? '列表外' : '没找到匹配店铺，从';
-    head = `<div class="sec-label">${tip}高德地图搜到 ${state.gaode.length} 家，点「＋」即可加入地图</div>`;
+    head = `<div class="sec-label">${tip}高德地图搜到 ${state.gaode.length} 家，点卡片看详情，点「＋」加入地图</div>`;
   } else {
     head = `<div class="sec-label">高德也没搜到「${esc(q)}」，换个词试试，或点右上 ＋ 手动添加</div>`;
   }
@@ -1175,7 +1176,7 @@ function renderGaodeSection(q, localCount){
       `<span>${esc(c.cat)}</span>`,
       c.price ? `<span>¥${c.price}/人</span>` : ''
     ].filter(Boolean).join('');
-    return `<div class="card gcard" data-gaode="${i}">
+    return `<div class="card gcard" data-gview="${i}">
       <div class="c-main">
         <div class="c-name">${esc(c.name)}</div>
         <div class="c-meta">${meta}</div>
@@ -1412,13 +1413,22 @@ function declutterLabels(){
    ========================================================= */
 function renderDetail(){
   const el = document.getElementById('detail');
+  if (state.preview){ renderPreviewDetail(el, state.preview); return; }
   if (!state.sel.length || !state.detailOpen){ el.hidden = true; el.innerHTML = ''; return; }
   const s = byId(state.sel[state.sel.length - 1]);
   const open = isOpen(s.amap ? s.amap.o : s.hours);
   const selIdx = state.sel.indexOf(s.id);
   const rated = s.rating != null;
 
-  const score = rated
+  const score = s.user
+    ? (rated
+      ? `<div class="d-num">${s.rating.toFixed(1)}</div>
+         <div>${starsHTML(s.rating)}
+           <div class="d-score-sub">${s.tags && s.tags[0] === '高德搜索添加' ? '高德地图评分' : '网友评分'}${s.price ? ` · 人均 ¥${s.price}` : ''}</div>
+         </div>`
+      : `<div class="d-num" style="color:#4b5bab;font-size:24px">新店</div>
+         <div><div class="d-score-sub" style="margin-top:4px">网友添加 · 还没有评分，去了可以回来补充</div></div>`)
+    : rated
     ? `<div class="d-num">${s.rating.toFixed(1)}</div>
        <div>${starsHTML(s.rating)}
          <div class="d-score-sub">${s.reviews} 条点评 · 人均 ¥${s.price}</div>
@@ -1428,23 +1438,20 @@ function renderDetail(){
          <div>${starsHTML(s.amap.r)}
            <div class="d-score-sub">高德地图评分 · 人均 ¥${s.amap.c} · 暂无大众点评评分</div>
          </div>`
-      : (s.user
-        ? `<div class="d-num" style="color:#4b5bab;font-size:24px">新店</div>
-           <div><div class="d-score-sub" style="margin-top:4px">网友添加${s.price ? ` · 人均 ¥${s.price}` : ''} · 还没有评分，去了可以回来补充</div></div>`
-        : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
-           <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`));
+      : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
+         <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`);
 
-  const hoursRow = rated
+  const hoursRow = s.user
+    ? `<div class="d-row"><div class="k">营业时间</div>
+         <div class="v">${s.hours ? `${s.hours}<span class="open-tag ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</span>` : '未填写，建议现场确认'}</div></div>`
+    : rated
     ? `<div class="d-row"><div class="k">营业时间</div>
          <div class="v">${s.hours}<span class="open-tag ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</span></div></div>`
     : (s.amap
       ? `<div class="d-row"><div class="k">营业时间</div>
            <div class="v">${s.amap.o}<span class="open-tag ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</span>
              <span style="font-size:10.5px;color:var(--ink3)">· 高德</span></div></div>`
-      : (s.user
-        ? `<div class="d-row"><div class="k">营业时间</div>
-             <div class="v">${s.hours ? `${s.hours}<span class="open-tag ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</span>` : '未填写，建议现场确认'}</div></div>`
-        : `<div class="d-row"><div class="k">营业时间</div><div class="v">清单未标注，建议现场确认</div></div>`));
+      : `<div class="d-row"><div class="k">营业时间</div><div class="v">清单未标注，建议现场确认</div></div>`);
 
   el.hidden = false;
   el.innerHTML = `
@@ -1474,6 +1481,49 @@ function renderDetail(){
       <button class="ghost" data-act="del" style="color:var(--red)">删除</button>
     </div>` : ''}
     <a class="d-dp" href="https://m.dianping.com/search/keyword/0/0_${encodeURIComponent(s.name)}"
+       target="_blank" rel="noopener">在大众点评查看这家店 →</a>`;
+}
+
+/* 高德候选店预览：与已有店铺同一个详情面板样式，看完再决定是否加入 */
+function openPreview(c){
+  if (!c) return;
+  state.preview = c;
+  state.detailOpen = true;
+  renderDetail();
+  if (map) map.panTo(wgs2gcj(c.lat, c.lng));
+}
+
+function renderPreviewDetail(el, c){
+  const rated = c.rating != null && c.rating > 0;
+  const score = rated
+    ? `<div class="d-num">${c.rating.toFixed(1)}</div>
+       <div>${starsHTML(c.rating)}
+         <div class="d-score-sub">高德地图评分${c.price ? ` · 人均 ¥${c.price}` : ''}</div>
+       </div>`
+    : `<div class="d-num" style="color:#8a7a63;font-size:22px">暂无评分</div>
+       <div><div class="d-score-sub" style="margin-top:4px">高德地图未收录评分${c.price ? ` · 人均 ¥${c.price}` : ''}</div></div>`;
+  el.hidden = false;
+  el.innerHTML = `
+    <button class="d-close" data-act="close" title="关闭">×</button>
+    <div class="d-cat">${esc(c.cat)} · 高德地图 · 预览（未加入）</div>
+    <div class="d-name">${esc(c.name)}</div>
+    <div class="d-branch">高德 POI · ${esc(c.city)}</div>
+    ${c.photos && c.photos.length ? `
+      <div class="d-photos">${c.photos.map(u => `<img src="${esc(u)}" alt="${esc(c.name)}" loading="lazy" />`).join('')}</div>
+      <div class="d-photo-src">门头照片 · 来源高德地图</div>` : ''}
+    <div class="d-score">${score}</div>
+    <div class="d-rows">
+      <div class="d-row"><div class="k">地址</div><div class="v">${esc(c.addr || c.area)}</div></div>
+      <div class="d-row"><div class="k">所在区域</div><div class="v">${esc(c.area)}</div></div>
+      ${c.distance != null ? `<div class="d-row"><div class="k">距圆心</div><div class="v">${fmtDist(c.distance)}</div></div>` : ''}
+      ${c.tel ? `<div class="d-row"><div class="k">电话</div><div class="v">${esc(c.tel)}</div></div>` : ''}
+      <div class="d-row"><div class="k">营业时间</div><div class="v">高德未收录，建议现场确认</div></div>
+    </div>
+    <div class="d-actions">
+      <button data-act="addpreview">＋ 加入我的地图</button>
+      <button class="ghost" data-act="close">再看看</button>
+    </div>
+    <a class="d-dp" href="https://m.dianping.com/search/keyword/0/0_${encodeURIComponent(c.name)}"
        target="_blank" rel="noopener">在大众点评查看这家店 →</a>`;
 }
 
@@ -1548,6 +1598,7 @@ function renderAll(){
    交互
    ========================================================= */
 function toggleSelect(id){
+  state.preview = null;
   const i = state.sel.indexOf(id);
   if (i >= 0){ state.sel.splice(i, 1); }
   else {
@@ -1593,7 +1644,11 @@ document.getElementById('nbMin').addEventListener('change', e => {
 });
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-nbadd]');
-  if (a) addNearby(+a.dataset.nbadd);
+  if (a){ addNearby(+a.dataset.nbadd); return; }
+  const nv = e.target.closest('[data-nbview]');
+  if (nv){ openPreview(state.nearby.results[+nv.dataset.nbview]); return; }
+  const gv = e.target.closest('[data-gview]');
+  if (gv) openPreview(state.gaode[+gv.dataset.gview]);
 });
 
 document.getElementById('list').addEventListener('click', e => {
@@ -1608,7 +1663,8 @@ document.getElementById('detail').addEventListener('click', e => {
   if (!btn) return;
   const act = btn.dataset.act;
   const cur = state.sel[state.sel.length - 1];
-  if (act === 'close'){ state.detailOpen = false; renderAll(); }
+  if (act === 'close'){ state.preview = null; state.detailOpen = false; renderAll(); }
+  if (act === 'addpreview' && state.preview) addCandidate(state.preview);
   if (act === 'clear'){ state.sel = []; state.detailOpen = false; renderAll(); }
   if (act === 'start'){
     const last = state.sel[state.sel.length - 1];
