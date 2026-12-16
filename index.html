@@ -109,6 +109,18 @@
   .card.gcard:hover{transform:none;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   .gadd{flex:none;width:36px;height:36px;border-radius:11px;border:0;background:linear-gradient(140deg,#c0372c,#e2913f);color:#fff;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 4px 10px rgba(192,55,44,.25);align-self:center;display:grid;place-items:center}
   .gadd:hover{transform:scale(1.1)}
+  .nbbar{position:absolute;top:12px;left:12px;z-index:600;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:calc(100% - 24px)}
+  #nbToggle{border:0;border-radius:999px;padding:9px 15px;background:#fffdf8;color:var(--ink);font-size:12px;font-weight:600;box-shadow:0 4px 14px rgba(60,40,20,.2);cursor:pointer;letter-spacing:.5px}
+  #nbToggle.on{background:linear-gradient(140deg,#c0372c,#e2913f);color:#fff}
+  .nbpanel{background:rgba(255,253,248,.97);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(60,40,20,.18);font-size:12px;color:var(--ink)}
+  .nb-tip{display:block;font-size:11px;color:var(--ink3);margin-bottom:8px}
+  .nb-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .nb-row label{display:flex;align-items:center;gap:5px;color:var(--ink3)}
+  .nb-row select{border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px 6px;font-size:12px;color:var(--ink);cursor:pointer}
+  .nb-exit{border:0;background:transparent;color:var(--ink3);font-size:12px;cursor:pointer;text-decoration:underline;padding:4px}
+  .nb-exit:hover{color:var(--red)}
+  #map.nb-cursor{cursor:crosshair}
+  .nb-dist{flex:none;font-size:10px;color:var(--ink3);align-self:center;min-width:38px;text-align:right}
   .foot{
     padding:10px 16px 14px;border-top:1px solid var(--line);font-size:10.5px;
     color:var(--ink3);line-height:1.6;background:#fbf7ef
@@ -452,6 +464,27 @@
   <section class="mapwrap">
     <div class="mapcol" id="mapcol">
       <div id="map"></div>
+      <div class="nbbar" id="nbbar">
+        <button id="nbToggle" title="在地图上点一个位置，圈出附近高分美食">◎ 附近好店</button>
+        <div class="nbpanel" id="nbpanel" hidden>
+          <span class="nb-tip">点击地图选圆心，再点可换位置</span>
+          <div class="nb-row">
+            <label>半径 <select id="nbRadius">
+              <option value="300">300 米</option>
+              <option value="500" selected>500 米</option>
+              <option value="1000">1 公里</option>
+              <option value="2000">2 公里</option>
+            </select></label>
+            <label>评分 <select id="nbMin">
+              <option value="0">不限</option>
+              <option value="4">≥ 4.0</option>
+              <option value="4.5" selected>≥ 4.5</option>
+              <option value="4.8">≥ 4.8</option>
+            </select></label>
+            <button class="nb-exit" id="nbExit">退出</button>
+          </div>
+        </div>
+      </div>
       <div class="mapnote" id="mapnote">底图 © 高德地图 · 坐标经高德 POI 校正</div>
       <div class="hint" id="hint">点击店铺查看点评详情 · 再点第二家规划步行路线</div>
       <div class="routecard" id="routecard" hidden></div>
@@ -705,7 +738,8 @@ const CITIES = {
 /* =========================================================
    状态与工具
    ========================================================= */
-const state = { city:'潮州', sel:[], q:'', detailOpen:false, gaode:[], searching:false };
+const state = { city:'潮州', sel:[], q:'', detailOpen:false, gaode:[], searching:false,
+  nearby:{ on:false, center:null, radius:500, min:4.5, all:[], results:[], searching:false } };
 
 /* =========================================================
    网友添加的店铺：存本地 localStorage，用分享链接同步给别人
@@ -835,6 +869,7 @@ function poiToCandidate(p){
     rating: p.rating ? Number(p.rating) : null,
     price: p.cost ? Number(p.cost) : 0,
     tel: p.tel || '',
+    distance: p.distance != null && p.distance !== '' ? Number(p.distance) : null,
     photos: (p.photos || []).map(ph => ph && ph.url).filter(Boolean),
     lng: +wLng.toFixed(6),
     lat: +wLat.toFixed(6)
@@ -876,12 +911,11 @@ async function gaodeSearch(q){
   });
 }
 
-function addFromGaode(i){
-  const c = state.gaode[i];
-  if (!c) return;
+function addCandidate(c){
+  if (!c) return null;
   if (SHOPS.some(x => x.name === c.name && x.city === c.city)){
     toast('这家已经在地图里了');
-    return;
+    return null;
   }
   const s = normUser({
     name: c.name, city: c.city, cat: c.cat, area: c.area, addr: c.addr,
@@ -889,11 +923,142 @@ function addFromGaode(i){
     note: c.tel ? `电话：${c.tel}` : '', photos: c.photos, tags: ['高德搜索添加']
   });
   MINE.push(s); saveMine(); rebuildShops();
+  state.city = s.city; state.sel = [s.id]; state.detailOpen = true;
+  renderAll();
+  if (!state.nearby.on) fitCity();
+  toast(`已加入「${s.name}」，信息来自高德`);
+  return s;
+}
+
+function addFromGaode(i){
+  const s = addCandidate(state.gaode[i]);
+  if (!s) return;
   state.q = ''; state.gaode = [];
   const input = document.getElementById('search'); if (input) input.value = '';
-  state.city = s.city; state.sel = [s.id]; state.detailOpen = true;
-  renderAll(); fitCity();
-  toast(`已加入「${s.name}」，信息来自高德`);
+  renderList();
+}
+
+function addNearby(i){
+  addCandidate(state.nearby.results[i]);
+}
+
+/* =========================================================
+   附近好店：地图选圆心 → 画圈 → 高德附近搜索 → 按评分过滤
+   地图逻辑坐标系即 GCJ-02（店铺渲染时纠偏后与瓦片对齐），
+   所以点击拿到的 latlng 可直接传给高德 searchNearBy。
+   ========================================================= */
+function enterNearby(){
+  const nb = state.nearby;
+  nb.on = true;
+  state.q = ''; state.gaode = [];
+  const input = document.getElementById('search'); if (input) input.value = '';
+  document.getElementById('nbpanel').hidden = false;
+  document.getElementById('nbToggle').classList.add('on');
+  document.getElementById('map').classList.add('nb-cursor');
+  renderList(); renderHint();
+}
+
+function exitNearby(){
+  const nb = state.nearby;
+  nb.on = false; nb.center = null; nb.all = []; nb.results = []; nb.searching = false;
+  if (nbLayer) nbLayer.clearLayers();
+  document.getElementById('nbpanel').hidden = true;
+  document.getElementById('nbToggle').classList.remove('on');
+  document.getElementById('map').classList.remove('nb-cursor');
+  renderList(); renderHint();
+}
+
+async function nearbySearch(latlng){
+  const nb = state.nearby;
+  nb.center = latlng; nb.searching = true; nb.all = []; nb.results = [];
+  drawNearby(); renderList();
+  let AMap;
+  try { AMap = await loadAMap(); }
+  catch(e){
+    if (state.nearby.on){ nb.searching = false; renderList(); }
+    toast('高德服务加载失败，请检查网络');
+    return;
+  }
+  if (!state.nearby.on || nb.center !== latlng) return;
+  const ps = new AMap.PlaceSearch({
+    type: '餐饮服务', pageSize: 50, pageIndex: 1, extensions: 'all'
+  });
+  ps.searchNearBy('', [latlng.lng, latlng.lat], nb.radius, (status, result) => {
+    if (!state.nearby.on || state.nearby.center !== latlng) return;
+    nb.searching = false;
+    const pois = (status === 'complete' && result && result.poiList) ? result.poiList.pois : [];
+    nb.all = pois.filter(p => p && p.location).map(poiToCandidate);
+    applyNbFilter();
+  });
+}
+
+/* 评分阈值本地过滤，调最低分不用重新请求 */
+function applyNbFilter(){
+  const nb = state.nearby;
+  nb.results = nb.all.filter(c => (c.rating || 0) >= nb.min);
+  drawNearby(); renderList();
+}
+
+function drawNearby(){
+  if (!nbLayer) return;
+  nbLayer.clearLayers();
+  const nb = state.nearby;
+  if (!nb.on || !nb.center) return;
+  L.circle(nb.center, {
+    radius: nb.radius, color:'#e2913f', weight:2,
+    fillColor:'#e2913f', fillOpacity:.07, dashArray:'6 6'
+  }).addTo(nbLayer);
+  L.circleMarker(nb.center, {
+    radius:6, color:'#fff', weight:2, fillColor:'#c0372c', fillOpacity:1
+  }).addTo(nbLayer);
+  nb.results.forEach((c, i) => {
+    const g = wgs2gcj(c.lat, c.lng);
+    const m = L.circleMarker(g, {
+      radius:7, color:'#fff', weight:2, fillColor:'#e2913f', fillOpacity:.95
+    }).addTo(nbLayer);
+    m.bindPopup(
+      `<b>${esc(c.name)}</b><br>` +
+      `${c.rating ? '★ ' + c.rating.toFixed(1) : '无评分'} · ${esc(c.cat)}${c.price ? ' · ¥' + c.price + '/人' : ''}` +
+      `${c.distance != null ? ' · ' + fmtDist(c.distance) : ''}<br>` +
+      `<span style="color:#8a7a63;font-size:11px">${esc(c.addr || c.area)}</span><br>` +
+      `<a href="javascript:void 0" data-nbadd="${i}" style="color:#c0372c;font-weight:700">＋ 加入我的地图</a>`
+    );
+  });
+}
+
+function renderNearbyList(el){
+  const nb = state.nearby;
+  const cfg = `${nb.radius >= 1000 ? (nb.radius / 1000) + ' 公里' : nb.radius + ' 米'} · ${nb.min > 0 ? '≥ ' + nb.min + ' 分' : '评分不限'}`;
+  if (!nb.center){
+    el.innerHTML = `<div class="list-empty">附近好店模式已开启（${cfg}）<br/><br/>在右侧地图上<b>点击任意位置</b>作为圆心，<br/>自动圈出范围内的高分美食。<br/>再点地图可更换圆心。</div>`;
+    return;
+  }
+  if (nb.searching){
+    el.innerHTML = `<div class="list-empty">正在搜索圆心 ${cfg} 内的美食…</div>`;
+    return;
+  }
+  const head = `<div class="sec-label">圆心 ${cfg}：扫到 ${nb.all.length} 家餐饮，达标 <b>${nb.results.length}</b> 家，点「＋」加入地图</div>`;
+  if (!nb.results.length){
+    el.innerHTML = head + `<div class="list-empty">没有达标的店，试试调低评分或扩大半径</div>`;
+    return;
+  }
+  el.innerHTML = head + nb.results.map((c, i) => {
+    const r = c.rating;
+    const meta = [
+      r ? `${starsHTML(r)}<b>${r.toFixed(1)}</b>` : '<span>无评分</span>',
+      `<span>${esc(c.cat)}</span>`,
+      c.price ? `<span>¥${c.price}/人</span>` : ''
+    ].filter(Boolean).join('');
+    return `<div class="card gcard">
+      <div class="c-main">
+        <div class="c-name">${esc(c.name)}</div>
+        <div class="c-meta">${meta}</div>
+        <div class="c-cat">${esc(c.addr || c.area)}</div>
+      </div>
+      ${c.distance != null ? `<span class="nb-dist">${fmtDist(c.distance)}</span>` : ''}
+      <button class="gadd" data-nbadd="${i}" title="加入地图">＋</button>
+    </div>`;
+  }).join('');
 }
 
 
@@ -954,6 +1119,7 @@ function renderStats(){
 
 function renderList(){
   const el = document.getElementById('list');
+  if (state.nearby.on){ renderNearbyList(el); return; }
   const q = state.q.trim().toLowerCase();
   const rows = SHOPS.filter(s => s.city === state.city).filter(s =>
     !q || (s.name + s.branch + s.cat + s.area + s.dishes.join('')).toLowerCase().includes(q)
@@ -1033,7 +1199,7 @@ function renderMineBar(){
 /* =========================================================
    真实地图：Leaflet + 高德瓦片
    ========================================================= */
-let map = null, mkLayer = null, rtLayer = null, pickLayer = null, pickMarker = null;
+let map = null, mkLayer = null, rtLayer = null, pickLayer = null, pickMarker = null, nbLayer = null;
 
 /* WGS84 → GCJ-02：高德瓦片为火星坐标，纠偏后店铺才与道路对齐 */
 function wgs2gcj(lat, lng){
@@ -1095,8 +1261,12 @@ function initMap(){
   mkLayer = L.layerGroup().addTo(map);
   rtLayer = L.layerGroup().addTo(map);
   pickLayer = L.layerGroup().addTo(map);
+  nbLayer = L.layerGroup().addTo(map);
   map.on('zoomend moveend', declutterLabels);
-  map.on('click', e => { if (picking) setPick(e.latlng); });
+  map.on('click', e => {
+    if (picking){ setPick(e.latlng); return; }
+    if (state.nearby.on) nearbySearch(e.latlng);
+  });
 
   fitCity();
 }
@@ -1350,6 +1520,13 @@ function renderRouteCard(){
 
 function renderHint(){
   const el = document.getElementById('hint');
+  if (state.nearby.on){
+    el.style.display = 'flex';
+    el.innerHTML = state.nearby.center
+      ? `附近好店：橙色点为达标店铺，点圆点看详情 · 再点地图换圆心`
+      : '附近好店模式：在地图上点击一个位置作为圆心';
+    return;
+  }
   const sel = state.sel.map(byId).filter(Boolean);
   if (sel.length === 0){
     el.style.display = 'flex';
@@ -1387,15 +1564,36 @@ document.getElementById('cityTabs').addEventListener('click', e => {
   state.city = btn.dataset.city;
   state.sel = [];
   state.gaode = [];
+  if (state.nearby.on) exitNearby();
   renderAll();
   fitCity();
   if (state.q.trim()) scheduleGaodeSearch();
 });
 
 document.getElementById('search').addEventListener('input', e => {
+  if (state.nearby.on) exitNearby();
   state.q = e.target.value;
   renderList();
   scheduleGaodeSearch();
+});
+
+/* 附近好店：开关、参数调整、popup/列表里的「加入」 */
+document.getElementById('nbToggle').addEventListener('click', () => {
+  state.nearby.on ? exitNearby() : enterNearby();
+});
+document.getElementById('nbExit').addEventListener('click', exitNearby);
+document.getElementById('nbRadius').addEventListener('change', e => {
+  state.nearby.radius = +e.target.value;
+  if (state.nearby.center) nearbySearch(state.nearby.center);
+  else renderList();
+});
+document.getElementById('nbMin').addEventListener('change', e => {
+  state.nearby.min = +e.target.value;
+  applyNbFilter();
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-nbadd]');
+  if (a) addNearby(+a.dataset.nbadd);
 });
 
 document.getElementById('list').addEventListener('click', e => {
@@ -1516,6 +1714,7 @@ function startPick(){
   pickPrev = pickLL;
   pickLL = null;
   closeSheet();
+  if (state.nearby.on) exitNearby();
   picking = true;
   if (pickMarker){ pickLayer.clearLayers(); pickMarker = null; }
   document.getElementById('pickbar').classList.add('on');
