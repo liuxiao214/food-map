@@ -2302,6 +2302,7 @@ function renderList(){
     ? `<div class="list-empty">没有匹配的店铺，换个关键词试试</div>`
     : `<div class="list-empty">${esc(state.city)}还没有收录店铺<br/><br/>点左上「◎ 附近好店」在地图上扫一圈，<br/>或在上方搜索店名一键加入。</div>`;
   el.innerHTML = html;
+  updatePreviewMarker();
 }
 
 function renderGaodeSection(q, localCount){
@@ -2346,6 +2347,7 @@ function renderMineBar(){
    真实地图：Leaflet + 高德瓦片
    ========================================================= */
 let map = null, mkLayer = null, rtLayer = null, pickLayer = null, pickMarker = null, nbLayer = null;
+let previewMarker = null; // 高德搜索候选的临时预览标记
 
 /* WGS84 → GCJ-02：高德瓦片为火星坐标，纠偏后店铺才与道路对齐 */
 function wgs2gcj(lat, lng){
@@ -2551,6 +2553,7 @@ function renderMap(){
     fitPair();
   }
   requestAnimationFrame(declutterLabels);
+  updatePreviewMarker();
 }
 
 /* 店名标签按评分优先级避让，避免缩小时互相遮挡 */
@@ -2681,7 +2684,25 @@ function openPreview(c){
   state.preview = c;
   state.detailOpen = true;
   renderDetail();
+  updatePreviewMarker();
   if (map) map.panTo(wgs2gcj(c.lat, c.lng));
+}
+
+/* 候选店预览标记：与聚焦标记同款，「预」徽标表示还没加入 */
+function updatePreviewMarker(){
+  if (previewMarker){ map.removeLayer(previewMarker); previewMarker = null; }
+  if (!map || !state.preview) return;
+  const c = state.preview;
+  const label = c.name.length > 10 ? c.name.slice(0, 10) + '…' : c.name;
+  previewMarker = L.marker(wgs2gcj(c.lat, c.lng), {
+    icon: L.divIcon({ className:'', iconSize:[0,0], iconAnchor:[0,0],
+      html:`<div class="mki sel focus">
+        <div class="pin" style="background:linear-gradient(140deg,#c0372c,#e2913f)">${c.rating != null && c.rating > 0 ? c.rating.toFixed(1) : '新'}</div>
+        <div class="lbl">${esc(label)}</div>
+        <div class="badge" style="background:#4b5bab">预</div>
+      </div>` }),
+    keyboard:false, riseOnHover:true, zIndexOffset:1200, title: c.name
+  }).addTo(map);
 }
 
 function renderPreviewDetail(el, c){
