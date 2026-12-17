@@ -1761,7 +1761,7 @@ async function amapVerify(s){
       cat = parts[parts.length - 1] || '';
     }
     /* 营业时间：只接受干净的 HH:MM-HH:MM，否则留给名录原值 */
-    const ot = String(p.opentime_today || p.opentime || '').trim();
+    const ot = String(p.open_time || p.opentime2 || p.opentime_today || p.opentime || '').trim();
     const om = ot.match(/\d{1,2}:\d{2}\s*[-–~]\s*\d{1,2}:\d{2}/);
     const openStr = om ? om[0].replace(/\s+/g, '') : '';
     const chk = {
@@ -1769,12 +1769,14 @@ async function amapVerify(s){
       rating:p.rating ? Number(p.rating) : null,
       price:p.cost ? Number(p.cost) : 0,
       open:openStr,
+      photos:(p.photos || []).map(x => x && x.url).filter(Boolean),
       addr:p.address || '', tel:p.tel || '',
       alts:scored.slice(1, 3).filter(x => x.ns >= 0.5).map(x => x.p.name)
     };
     AMAPCHECK[s.id] = chk;
-    /* 有评分才回填 s.amap，与内置店共用同一套详情展示 */
-    if (chk.rating) s.amap = { r: chk.rating, c: chk.price, o: openStr || s.hours || '' };
+    /* 回填 amap/photos，与内置店共用同一套详情展示 */
+    s.amap = { r: chk.rating || 0, c: chk.price, o: openStr || s.hours || '' };
+    if (chk.photos.length && !s.photos) s.photos = chk.photos;
   }
   delete s.amapCheck;
   saveChecks();
@@ -1782,12 +1784,14 @@ async function amapVerify(s){
 }
 function rebuildShops(){
   const mineIds = new Set(MINE.map(s => s.id));
-  /* 名录店：用已核验的高德结果回填 amap，与内置店同一套展示 */
+  /* 名录店：用高德结果回填 amap/photos，与内置店同一套展示 */
   STORES.forEach(s => {
     if (!s.imported || s.amap) return;
     const c = AMAPCHECK[s.id];
-    if (c && typeof c === 'object' && c.rating)
-      s.amap = { r: c.rating, c: c.price || 0, o: c.open || '' };
+    if (c && typeof c === 'object' && c.rating != null && !c.none){
+      s.amap = { r: c.rating || 0, c: c.price || 0, o: c.open || '' };
+      if (c.photos && c.photos.length && !s.photos) s.photos = c.photos;
+    }
   });
   SHOPS = STORES.filter(s => !mineIds.has(s.id)).concat(MINE);
 }
@@ -2263,7 +2267,7 @@ function renderList(){
       ? `<div class="pill mine">${s.tags && s.tags[0] === '高德搜索添加' ? '高德' : '新店'}</div>`
       : (s.rating != null
         ? `<div class="pill ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</div>`
-        : (s.amap
+        : (s.amap && s.amap.r
             ? `<div class="pill mark">高德 ${s.amap.r.toFixed(1)}</div>`
             : (vr != null
               ? `<div class="pill mark">高德 ${vr.toFixed(1)}</div>`
@@ -2587,20 +2591,18 @@ function renderDetail(){
          <div class="d-score-sub">${s.reviews} 条点评 · 人均 ¥${s.price}</div>
        </div>`
     : (s.amap
-      ? `<div class="d-num">${s.amap.r.toFixed(1)}</div>
-         <div>${starsHTML(s.amap.r)}
-           <div class="d-score-sub">高德地图评分${s.amap.c ? ` · 人均 ¥${s.amap.c}` : ''} · 暂无大众点评评分</div>
-         </div>`
-      : (s.imported
-        ? (vr != null
-          ? `<div class="d-num">${vr.toFixed(1)}</div>
-             <div>${starsHTML(vr)}
-               <div class="d-score-sub">高德地图评分 · 名录整理${s.amapCheck !== 'loading' && AMAPCHECK[s.id] && AMAPCHECK[s.id].price ? ` · 人均 ¥${AMAPCHECK[s.id].price}` : ''}</div>
-             </div>`
-          : `<div class="d-num" style="color:#2f6f61;font-size:20px;letter-spacing:2px">名录</div>
-             <div><div class="d-score-sub" style="margin-top:4px">潮汕饮食名录整理 · 暂无点评评分</div></div>`)
-        : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
-           <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`));
+      ? (s.amap.r
+        ? `<div class="d-num">${s.amap.r.toFixed(1)}</div>
+           <div>${starsHTML(s.amap.r)}
+             <div class="d-score-sub">高德地图评分${s.amap.c ? ` · 人均 ¥${s.amap.c}` : ''} · 暂无大众点评评分</div>
+           </div>`
+        : `<div class="d-num" style="color:#2f6f61;font-size:20px;letter-spacing:2px">名录</div>
+           <div><div class="d-score-sub" style="margin-top:4px">潮汕饮食名录整理 · 高德暂无评分</div></div>`)
+        : (s.imported
+          ? `<div class="d-num" style="color:#2f6f61;font-size:20px;letter-spacing:2px">名录</div>
+             <div><div class="d-score-sub" style="margin-top:4px">潮汕饮食名录整理 · 高德暂无评分</div></div>`
+          : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
+             <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`));
 
   const hoursRow = s.user
     ? `<div class="d-row"><div class="k">营业时间</div>
@@ -2633,7 +2635,7 @@ function renderDetail(){
       <div class="d-row"><div class="k">所在商圈</div><div class="v">${esc(s.area || s.city)}</div></div>
       ${s.phone ? `<div class="d-row"><div class="k">电话</div><div class="v"><a href="tel:${esc(String(s.phone).replace(/[^0-9+]/g, ''))}" style="color:var(--red);text-decoration:none">${esc(s.phone)}</a>${s.wechat ? ` · 微信 ${esc(s.wechat)}` : ''}</div></div>`
         : (s.wechat ? `<div class="d-row"><div class="k">微信</div><div class="v">${esc(s.wechat)}</div></div>` : '')}
-      <div class="d-row"><div class="k">评价标签</div><div class="v"><div class="chips">${s.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div></div>
+      ${(s.tags.length || (s.imported && s.amap)) ? `<div class="d-row"><div class="k">评价标签</div><div class="v"><div class="chips">${(s.tags.length ? s.tags : [s.cat]).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div></div>` : ''}
       ${s.dishes.length ? `<div class="d-row"><div class="k">推荐菜</div><div class="v"><div class="chips">${s.dishes.map(t => `<span class="chip dish">${t}</span>`).join('')}</div></div></div>` : ''}
     </div>
     ${s.note ? `<div class="d-note">${s.note}</div>` : ''}
