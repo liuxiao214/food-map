@@ -123,7 +123,7 @@
     height:calc(100dvh - 69px);overflow:hidden;
   }
   .sidebar{
-    display:flex;flex-direction:column;min-height:0;
+    display:flex;flex-direction:column;min-height:0;min-width:0;
     background:#fbf7ef;border-right:1px solid var(--line);
   }
   .search{margin:14px 14px 6px;display:flex;align-items:center;gap:8px}
@@ -416,6 +416,42 @@
     background:#eceffb;color:#4b5bab;font-size:10.5px;font-weight:700;
     padding:2px 6px;border-radius:6px;letter-spacing:.2px
   }
+  /* 列表上方类别筛选条 */
+  .catbar{
+    display:flex;gap:6px;overflow-x:auto;flex:none;
+    padding:6px 14px 2px;scrollbar-width:none
+  }
+  .catbar::-webkit-scrollbar{display:none}
+  .catbar[hidden]{display:none}
+  .catbar button{
+    flex:none;border:1px solid var(--line);background:#fff;color:var(--ink2);
+    border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;
+    white-space:nowrap;transition:.15s;line-height:1.5
+  }
+  .catbar button:hover{border-color:#e2a367;color:var(--red)}
+  .catbar button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .catbar button b{font-weight:500;font-size:10.5px;opacity:.65;margin-left:2px}
+  /* 详情面板：高德核验 */
+  .d-verify{
+    margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);
+    border-radius:14px;background:#fffaf3
+  }
+  .d-verify .v-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--ink2);letter-spacing:.5px;flex-wrap:wrap}
+  .d-verify .v-ok{color:var(--teal);font-size:10.5px;background:#eef6f2;padding:2px 7px;border-radius:10px}
+  .d-verify .v-btn{
+    border:1px solid #e2a367;background:#fff;color:var(--red);font-size:11.5px;
+    padding:5px 10px;border-radius:9px;cursor:pointer;margin-left:auto
+  }
+  .d-verify .v-btn:hover{background:var(--red);color:#fff}
+  .d-verify .v-tip{margin-top:7px;font-size:11px;color:var(--ink3);line-height:1.6}
+  .d-verify .v-loading{margin-top:7px;font-size:12px;color:var(--ink2);line-height:1.7}
+  .d-verify .v-poi{margin-top:8px;font-size:13px}
+  .d-verify .v-poi .v-cat{margin-left:6px;font-size:11px;color:var(--ink3)}
+  .d-verify .v-star{margin-top:4px;font-size:12px;color:var(--orange)}
+  .d-verify .v-line{margin-top:4px;font-size:11.5px;color:var(--ink2);line-height:1.55}
+  .d-verify .v-line .k{color:var(--ink3);margin-right:5px}
+  .d-verify .v-alts{margin-top:5px;font-size:10.5px;color:var(--ink3);line-height:1.6}
+  .d-verify .v-link{display:inline-block;margin-top:8px;font-size:12px;color:var(--red);text-decoration:none;font-weight:600}
   .ov{
     position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
     padding:18px;background:rgba(32,25,18,.46);backdrop-filter:blur(4px)
@@ -594,6 +630,7 @@
       </div>
       <button class="addmini" id="addShop" title="添加一家店">＋</button>
     </div>
+    <div class="catbar" id="catbar"></div>
     <div class="minebar" id="minebar" hidden></div>
     <div class="list" id="list"></div>
     <div class="foot">
@@ -1576,7 +1613,7 @@ function saveCities(){
 /* =========================================================
    状态与工具
    ========================================================= */
-const state = { city:'潮州', sel:[], q:'', detailOpen:false, gaode:[], searching:false, preview:null,
+const state = { city:'潮州', sel:[], q:'', cat:'', detailOpen:false, gaode:[], searching:false, preview:null,
   nearby:{ on:false, center:null, radius:500, min:4.5, all:[], results:[], searching:false } };
 
 /* =========================================================
@@ -1656,6 +1693,135 @@ function loadNotes(){
 }
 function saveNotes(){
   try{ localStorage.setItem(NOTES_KEY, JSON.stringify(NOTES)); }catch(e){}
+}
+
+/* 高德核验：名录店按店名在高德搜匹配门店，缓存评分/地址/电话（本机 localStorage） */
+const CHECK_KEY = 'chaoshan_foodmap_amapcheck_v1';
+let AMAPCHECK = loadChecks();
+function loadChecks(){
+  try{
+    const o = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}');
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }catch(e){ return {}; }
+}
+function saveChecks(){
+  try{ localStorage.setItem(CHECK_KEY, JSON.stringify(AMAPCHECK)); }catch(e){}
+}
+/* 名录店已核验出的高德评分（点评评分缺失时顶上） */
+function amapRatingOf(s){
+  if (s.rating != null) return null;
+  const c = AMAPCHECK[s.id];
+  return (c && typeof c === 'object' && c.rating) ? c.rating : null;
+}
+
+function _vnorm(x){
+  return String(x || '').toLowerCase()
+    .replace(/[\s（）()【】\[\]·•・,，.。、\-—_:：;；'"!？?*＊]/g, '');
+}
+function _vdice(a, b){
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const bg = s => { const t = []; for (let i = 0; i < s.length - 1; i++) t.push(s.slice(i, i + 2)); return t; };
+  const A = bg(a), B = bg(b), setB = new Set(B);
+  let hit = 0;
+  for (const x of A) if (setB.has(x)) hit++;
+  return 2 * hit / (A.length + B.length);
+}
+function _vnameSim(q, p){
+  const a = _vnorm(q), b = _vnorm(p);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  if (b.includes(a)) return 0.95;
+  if (a.includes(b) && b.length >= 3) return 0.9;
+  return _vdice(a, b);
+}
+function _vaddrSim(q, p){
+  if (!q) return null;
+  const a = _vnorm(q), b = _vnorm(p);
+  if (!b) return 0;
+  if (a === b || b.includes(a) || a.includes(b)) return 0.92;
+  let sc = _vdice(a, b);
+  const nq = (q.match(/\d+/g) || []), np = ((p || '').match(/\d+/g) || []);
+  if (nq.length && nq.some(n => np.includes(n))) sc = Math.min(1, sc + 0.2);
+  return sc;
+}
+
+async function amapVerify(s){
+  if (!s || s.amapCheck === 'loading') return;
+  s.amapCheck = 'loading';
+  renderDetail();
+  let AMap;
+  try { AMap = await loadAMap(); }
+  catch(e){
+    s.amapCheck = null;
+    AMAPCHECK[s.id] = { err:'高德服务加载失败，请检查网络后重试' }; saveChecks();
+    renderDetail(); return;
+  }
+  const psSearch = kw => new Promise(resolve => {
+    const ps = new AMap.PlaceSearch({ city:'汕头市', citylimit:false, pageSize:6, pageIndex:1, extensions:'all' });
+    ps.search(kw, (status, result) => {
+      resolve((status === 'complete' && result && result.poiList) ? result.poiList.pois : []);
+    });
+  });
+  let pois = (await psSearch(s.name)).filter(p => p && p.location);
+  if (!pois.length) pois = (await psSearch(s.name + ' ' + s.cat)).filter(p => p && p.location);
+  const scored = pois.map(p => ({
+    p,
+    ns: _vnameSim(s.name, p.name),
+    as: _vaddrSim(s.addr, p.address || '')
+  })).sort((a, b) => b.ns - a.ns || (b.as || 0) - (a.as || 0));
+  const best = scored[0];
+  const ok = best && (best.ns >= 0.86 || (best.ns >= 0.55 && (!s.addr || (best.as || 0) >= 0.3)));
+  if (!ok){
+    AMAPCHECK[s.id] = { none:true };
+  } else {
+    const p = best.p;
+    let cat = '';
+    if (p.type){
+      const parts = p.type.split(';').map(x => x.trim()).filter(Boolean);
+      cat = parts[parts.length - 1] || '';
+    }
+    AMAPCHECK[s.id] = {
+      poiName:p.name, pid:p.id || '', cat,
+      rating:p.rating ? Number(p.rating) : null,
+      price:p.cost ? Number(p.cost) : 0,
+      addr:p.address || '', tel:p.tel || '',
+      alts:scored.slice(1, 3).filter(x => x.ns >= 0.5).map(x => x.p.name)
+    };
+  }
+  delete s.amapCheck;
+  saveChecks();
+  renderDetail(); renderList();
+}
+
+function verifyHTML(s){
+  const chk = AMAPCHECK[s.id];
+  if (s.amapCheck === 'loading')
+    return `<div class="d-verify"><div class="v-head">高德核验</div>
+      <div class="v-loading">正在高德搜索「${esc(s.name)}」…</div></div>`;
+  if (!chk)
+    return `<div class="d-verify"><div class="v-head">高德核验
+        <button class="v-btn" data-act="amapcheck">搜索确认 · 查看高德评分</button></div>
+      <div class="v-tip">名录坐标为自动解析，可按店名在高德搜索匹配门店，核对评分、地址与电话。</div></div>`;
+  if (chk.err)
+    return `<div class="d-verify"><div class="v-head">高德核验
+        <button class="v-btn" data-act="amapcheck">重试</button></div>
+      <div class="v-tip">${esc(chk.err)}</div></div>`;
+  if (chk.none)
+    return `<div class="d-verify"><div class="v-head">高德核验</div>
+      <div class="v-loading">高德没搜到「${esc(s.name)}」同名门店。
+        <a class="v-link" href="https://ditu.amap.com/search?query=${encodeURIComponent(s.name)}" target="_blank" rel="noopener">手动在高德确认 →</a></div></div>`;
+  return `<div class="d-verify">
+    <div class="v-head">高德核验 <span class="v-ok">已匹配</span>
+      <button class="v-btn" data-act="amapcheck">重新匹配</button></div>
+    <div class="v-poi"><b>${esc(chk.poiName)}</b>${chk.cat ? `<span class="v-cat">${esc(chk.cat)}</span>` : ''}</div>
+    ${chk.rating ? `<div class="v-star">${starsHTML(chk.rating)} <b>${chk.rating.toFixed(1)}</b> 高德评分</div>`
+      : '<div class="v-star" style="color:var(--ink3)">高德暂无该店评分</div>'}
+    ${chk.addr ? `<div class="v-line"><span class="k">地址</span>${esc(chk.addr)}</div>` : ''}
+    ${chk.tel ? `<div class="v-line"><span class="k">电话</span>${esc(chk.tel)}</div>` : ''}
+    ${chk.alts && chk.alts.length ? `<div class="v-alts">其他候选：${chk.alts.map(esc).join('、')}</div>` : ''}
+    ${chk.pid ? `<a class="v-link" href="https://ditu.amap.com/place/${esc(chk.pid)}" target="_blank" rel="noopener">在高德地图打开，确认位置与评分 →</a>` : ''}
+  </div>`;
 }
 function rebuildShops(){
   const mineIds = new Set(MINE.map(s => s.id));
@@ -2005,7 +2171,7 @@ function renderCityGate(){
 function pickCity(name){
   if (!CITIES[name]) return;
   state.city = name;
-  state.sel = []; state.q = ''; state.gaode = []; state.preview = null;
+  state.sel = []; state.q = ''; state.cat = ''; state.gaode = []; state.preview = null;
   if (state.nearby.on) exitNearby();
   const input = document.getElementById('search'); if (input) input.value = '';
   try{ localStorage.setItem(LASTCITY_KEY, name); } catch(e){}
@@ -2113,17 +2279,21 @@ function renderList(){
   const q = state.q.trim().toLowerCase();
   const rows = SHOPS.filter(s => s.city === state.city).filter(s =>
     !q || (s.name + s.branch + s.cat + s.area + s.dishes.join('')).toLowerCase().includes(q)
-  ).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+  ).filter(s => !state.cat || catKey(s.cat) === state.cat)
+  .sort((a, b) => ((b.rating ?? amapRatingOf(b)) ?? -1) - ((a.rating ?? amapRatingOf(a)) ?? -1));
 
   let html = rows.map(s => {
     const selIdx = state.sel.indexOf(s.id);
+    const vr = amapRatingOf(s);
     const open = isOpen(s.amap ? s.amap.o : s.hours);
     const meta = s.user
       ? `<span class="utag">${s.tags && s.tags[0] === '高德搜索添加' ? '高德添加' : '网友添加'}</span>${s.rating != null ? `<b>★${s.rating.toFixed(1)}</b>` : ''}<span>· ${s.price ? `¥${s.price}/人` : '待补充人均'}</span>`
       : (s.rating != null
         ? `${starsHTML(s.rating)}<b>${s.rating.toFixed(1)}</b><span>· ${s.reviews} 条 · ¥${s.price}/人</span>`
         : (s.imported
-          ? `<span class="utag">潮汕名录</span><span>· 暂无评分</span>`
+          ? (vr != null
+            ? `<span class="utag">潮汕名录</span><b>★${vr.toFixed(1)}</b><span>· 高德评分</span>`
+            : `<span class="utag">潮汕名录</span><span>· 暂无评分</span>`)
           : `${rankHTML(s.rank)}<span>· 攻略清单 · 暂无点评数据</span>`));
     const pill = s.user
       ? `<div class="pill mine">${s.tags && s.tags[0] === '高德搜索添加' ? '高德' : '新店'}</div>`
@@ -2131,9 +2301,11 @@ function renderList(){
         ? `<div class="pill ${open ? '' : 'off'}">${open ? '营业中' : '休息中'}</div>`
         : (s.amap
             ? `<div class="pill mark">高德 ${s.amap.r.toFixed(1)}</div>`
-            : (s.imported
-              ? `<div class="pill mark">名录</div>`
-              : `<div class="pill mark">清单推荐</div>`)));
+            : (vr != null
+              ? `<div class="pill mark">高德 ${vr.toFixed(1)}</div>`
+              : (s.imported
+                ? `<div class="pill mark">名录</div>`
+                : `<div class="pill mark">清单推荐</div>`))));
     return `<button class="card ${selIdx >= 0 ? 'sel' : ''}" data-id="${s.id}" style="--dotc:${s.user ? '#4b5bab' : ratingColor(s.rating)}">
       <div class="c-main">
         <div class="c-name">${esc(s.name)}${s.branch ? `<span class="c-branch">${esc(s.branch)}</span>` : ''}</div>
@@ -2435,6 +2607,7 @@ function renderDetail(){
   const open = isOpen(s.amap ? s.amap.o : s.hours);
   const selIdx = state.sel.indexOf(s.id);
   const rated = s.rating != null;
+  const vr = amapRatingOf(s);
 
   const score = s.user
     ? (rated
@@ -2455,8 +2628,13 @@ function renderDetail(){
            <div class="d-score-sub">高德地图评分 · 人均 ¥${s.amap.c} · 暂无大众点评评分</div>
          </div>`
       : (s.imported
-        ? `<div class="d-num" style="color:#2f6f61;font-size:20px;letter-spacing:2px">名录</div>
-           <div><div class="d-score-sub" style="margin-top:4px">潮汕饮食名录整理 · 暂无点评评分</div></div>`
+        ? (vr != null
+          ? `<div class="d-num">${vr.toFixed(1)}</div>
+             <div>${starsHTML(vr)}
+               <div class="d-score-sub">高德地图评分 · 名录整理${s.amapCheck !== 'loading' && AMAPCHECK[s.id] && AMAPCHECK[s.id].price ? ` · 人均 ¥${AMAPCHECK[s.id].price}` : ''}</div>
+             </div>`
+          : `<div class="d-num" style="color:#2f6f61;font-size:20px;letter-spacing:2px">名录</div>
+             <div><div class="d-score-sub" style="margin-top:4px">潮汕饮食名录整理 · 暂无点评评分</div></div>`)
         : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
            <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`));
 
@@ -2493,6 +2671,7 @@ function renderDetail(){
       <div class="d-row"><div class="k">评价标签</div><div class="v"><div class="chips">${s.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div></div>
       ${s.dishes.length ? `<div class="d-row"><div class="k">推荐菜</div><div class="v"><div class="chips">${s.dishes.map(t => `<span class="chip dish">${t}</span>`).join('')}</div></div></div>` : ''}
     </div>
+    ${s.imported && !s.amap ? verifyHTML(s) : ''}
     ${s.note ? `<div class="d-note">${s.note}</div>` : ''}
     <div class="d-mynote">
       <div class="mn-head">
@@ -2641,8 +2820,32 @@ function renderHint(){
 }
 
 function renderAll(){
-  renderTabs(); renderStats(); renderList(); renderMineBar(); renderMap();
+  renderCatbar(); renderTabs(); renderStats(); renderList(); renderMineBar(); renderMap();
   renderDetail(); renderRouteCard(); renderHint();
+}
+
+/* 细分类别归并成筛选用大类（名录里火锅/宴席/排档名目繁多） */
+function catKey(c){
+  if (/火锅/.test(c)) return '火锅';
+  if (/排档/.test(c)) return '海鲜大排档';
+  if (/宴$/.test(c) || /鱼生/.test(c)) return '特色宴';
+  if (/^(民宿|酒店|客栈|公寓|别墅|四合院)/.test(c)) return '民宿住宿';
+  if (c === '西餐' || c === '草鱼') return '其他';
+  return c;
+}
+
+/* 列表上方类别筛选条：按当前城市统计店铺类别 */
+function renderCatbar(){
+  const el = document.getElementById('catbar');
+  if (!el) return;
+  el.hidden = state.nearby.on;
+  const cnt = {};
+  SHOPS.forEach(s => { if (s.city === state.city) cnt[catKey(s.cat)] = (cnt[catKey(s.cat)] || 0) + 1; });
+  if (state.cat && !cnt[state.cat]) state.cat = ''; // 切城市后原类别不存在则回到全部
+  const cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b, 'zh'));
+  const total = cats.reduce((n, c) => n + cnt[c], 0);
+  el.innerHTML = `<button class="${state.cat ? '' : 'on'}" data-cat="">全部 <b>${total}</b></button>` +
+    cats.map(c => `<button class="${state.cat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)} <b>${cnt[c]}</b></button>`).join('');
 }
 
 /* =========================================================
@@ -2665,6 +2868,7 @@ document.getElementById('cityTabs').addEventListener('click', e => {
   if (!btn) return;
   state.city = btn.dataset.city;
   state.sel = [];
+  state.cat = '';
   state.gaode = [];
   state.preview = null;
   if (state.nearby.on) exitNearby();
@@ -2692,6 +2896,13 @@ document.getElementById('cityGate').addEventListener('keydown', e => {
   if (e.target.closest('[data-cgdel]')) return;
   const pick = e.target.closest('[data-cgpick]');
   if (pick){ e.preventDefault(); pickCity(pick.dataset.cgpick); }
+});
+
+document.getElementById('catbar').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-cat]');
+  if (!btn) return;
+  state.cat = btn.dataset.cat;
+  renderCatbar(); renderList();
 });
 
 document.getElementById('search').addEventListener('input', e => {
@@ -2744,6 +2955,7 @@ document.getElementById('detail').addEventListener('click', e => {
     if (curId){ state.sel = [curId]; state.detailOpen = true; renderAll(); }
   }
   if (act === 'savenote' && curId) persistNote(curId, true);
+  if (act === 'amapcheck' && cur) amapVerify(cur);
   if (act === 'share' && cur) openShare([cur.id]);
   if (act === 'del' && curId) removeShop(curId);
 });
