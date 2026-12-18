@@ -333,14 +333,6 @@
   }
   .d-photos img:hover{filter:brightness(1.04);transform:translateY(-1px)}
   .d-photos img:only-child{grid-column:1 / -1;height:150px}
-  /* 推荐菜横向卡片 */
-  .d-dishes{margin-top:14px}
-  .d-dishes h3{margin:0 0 8px;font-size:13px;letter-spacing:.5px;color:var(--ink)}
-  .d-dish-row{display:flex;gap:9px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
-  .d-dish-row::-webkit-scrollbar{display:none}
-  .d-dish-card{flex:none;width:112px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(58,44,28,.06)}
-  .d-dish-img{height:84px;display:grid;place-items:center;font-size:38px;background:linear-gradient(150deg,#fdf3e3,#f7e7cd)}
-  .d-dish-name{padding:8px 10px 9px;font-size:12px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .d-photo-src{font-size:10.5px;color:var(--ink3);margin-top:5px;letter-spacing:.2px}
   #lightbox{
     position:fixed;inset:0;background:rgba(28,22,16,.86);z-index:999;display:none;
@@ -2735,7 +2727,7 @@ function renderDetail(){
       ${s.phone ? `<div class="d-row"><div class="k">电话</div><div class="v"><a href="tel:${esc(String(s.phone).replace(/[^0-9+]/g, ''))}" style="color:var(--red);text-decoration:none">${esc(s.phone)}</a>${s.wechat ? ` · 微信 ${esc(s.wechat)}` : ''}</div></div>`
         : (s.wechat ? `<div class="d-row"><div class="k">微信</div><div class="v">${esc(s.wechat)}</div></div>` : '')}
       ${(s.tags.length || (s.imported && s.amap)) ? `<div class="d-row"><div class="k">评价标签</div><div class="v"><div class="chips">${(s.tags.length ? s.tags : [s.cat]).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div></div>` : ''}
-      ${s.dishes.length ? `<div class="d-dishes"><h3>推荐菜</h3><div class="d-dish-row">${s.dishes.map(d => `<div class="d-dish-card"><div class="d-dish-img">${dishEmoji(d)}</div><div class="d-dish-name">${esc(d)}</div></div>`).join('')}</div></div>` : ''}
+      ${s.dishes.length ? `<div class="d-row"><div class="k">推荐菜</div><div class="v"><div class="chips">${s.dishes.map(t => `<span class="chip dish">${esc(t)}</span>`).join('')}</div></div></div>` : ''}
     </div>
     ${s.note ? `<div class="d-note">${s.note}</div>` : ''}
     <div class="d-mynote">
@@ -2760,21 +2752,6 @@ function renderDetail(){
     <a class="d-dp" href="https://m.dianping.com/search/keyword/0/0_${encodeURIComponent(s.name)}"
        target="_blank" rel="noopener">在大众点评查看这家店 →</a>`;
   el.scrollTop = 0;
-}
-
-/* 推荐菜主题图标（按菜名关键词；无菜品级图片数据，不展示虚构价格） */
-function dishEmoji(name){
-  const m = [
-    [/奶|双皮|牛乳/, '🥛'], [/鹅/, '🦢'], [/鱼|鱼皮|鱼生/, '🐟'], [/虾/, '🦐'],
-    [/蚝|牡蛎/, '🦪'], [/牛肉|牛展|湿辣/, '🥩'], [/火锅|打边炉|毋米粥|粥底/, '🍲'],
-    [/肠粉|粿条|粿汁|河粉|牛河/, '🍜'], [/冰|绵绵/, '🍧'], [/糖水|甜汤|甜/, '🍮'],
-    [/龟苓膏/, '🍵'], [/饼|肚脐/, '🥮'], [/烧腊|叉烧|卤鹅|烧鹅|烧/, '🍗'],
-    [/猪肠|猪脚|猪杂/, '🍖'], [/排骨饭|煲仔饭|饭/, '🍚'], [/麻糍|糍/, '🍡'],
-    [/点心|虾饺|早茶/, '🥟'], [/水果|芭乐|芒果|菠萝/, '🍉'], [/葛水|果汁|饮品|茶/, '🥤'],
-    [/桑拿鸡|鸡/, '🐔'],
-  ];
-  for (const [re, e] of m) if (re.test(name)) return e;
-  return '🍽️';
 }
 
 /* 高德候选店预览：与已有店铺同一个详情面板样式，看完再决定是否加入 */
