@@ -2460,8 +2460,8 @@ function pinIcon(st, selIdx){
   const active = selIdx >= 0;
   /* 最新点击选中的那家：独特聚焦标记 */
   const focus = active && state.sel[state.sel.length - 1] === st.id;
-  /* 名录导入店未选中时用小圆点；选中（A/B）后恢复大针展示 */
-  if (st.imported && !active){
+  /* 潮汕 664 家名录店未选中时用紧凑圆点，避免数百个「荐」字气泡拥挤；砲台镇等少量探店店与其他城市一致用大针 */
+  if (st.imported && !active && !st.xhs){
     return L.divIcon({
       className:'', iconSize:[0,0], iconAnchor:[0,0],
       html:`<div class="mki idot"><div class="dot"></div><div class="lbl">${st.short}</div></div>`
