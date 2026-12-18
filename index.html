@@ -602,7 +602,7 @@
     </div>
     <div class="cg-results" id="cgResults"></div>
     <p class="cg-tip">
-      潮州、汕头、潮汕已收录美食清单（潮汕为《汕头饮食终极excel》整理的 664 家名录，含部分揭阳、潮州门店）；其他城市可从空白开始，用地图上的
+      潮州、汕头、潮汕、砲台镇已收录美食清单（潮汕为《汕头饮食终极excel》整理的 664 家名录；砲台镇为小红书探店整理的 15 家，均按高德匹配定位）；其他城市可从空白开始，用地图上的
       「◎ 附近好店」扫店，或搜索店名一键加入。自己添加的城市，点卡片右上角 × 可删除。
     </p>
   </div>
@@ -1564,6 +1564,24 @@ const STORES = [
   {"id":"cs663","city":"潮汕","name":"水云间","branch":"","short":"水云间","rating":null,"imported":true,"cat":"民宿","area":"汕头","lng":null,"lat":null,"addr":"福建漳州古山重村","hours":"","tags":["院落式民宿"],"dishes":[],"geo":"none","note":"名录未附精确地址或暂未定位，地图上未标点；可在应用内搜索店名后用「＋」加入精确位置","phone":"13599514921"},
   {"id":"cs664","city":"潮汕","name":"云栖山舍","branch":"","short":"云栖山舍","rating":null,"imported":true,"cat":"民宿","area":"汕头","lng":null,"lat":null,"addr":"福建漳州古山重村","hours":"","tags":["院落式民宿"],"dishes":[],"geo":"none","note":"名录未附精确地址或暂未定位，地图上未标点；可在应用内搜索店名后用「＋」加入精确位置","phone":"177501138277"},
   /* ===== CHAOSHAN_IMPORT_END ===== */
+  /* ===== PT_IMPORT_BEGIN ===== */
+  /* 砲台镇探店：整理自小红书 7 篇笔记（链接见仓库 xiaohongshu 文件），店铺均经高德 POI 匹配 */
+  {"id":"pt001","city":"砲台镇","name":"徐记牛肉批发零售","branch":"","short":"徐记牛肉批发","rating":null,"imported":true,"xhs":true,"cat":"牛肉火锅","area":"炮台镇","lng":116.481611,"lat":23.507672,"addr":"涵华路669号","hours":"","tags":["现切牛肉","牛肉丸"],"dishes":[],"geo":"poi","note":"小红书探店：老板自有屠宰场，牛肉当场现切打火锅，牛肉粿条好吃；晚上有烧烤约3元/串。有88元双人餐（三份肉），人均约50-60元，本地人也常去。","amap":{"r":4.6,"c":28,"o":""},"photos":["https://aos-comment.amap.com/B0JAGAABWJ/comment/2999FAF6_B43B_4C10_B9EB_E774ABB79517_L0_001_2016_113_1766426571825_92854485.jpg","https://aos-comment.amap.com/B0JAGAABWJ/comment/content_media_external_file_1000003904_ss__1758980615321_48218094.jpg","https://aos-comment.amap.com/B0JAGAABWJ/comment/content_media_external_file_100000390_1758980615318_97035178.jpg"]},
+  {"id":"pt002","city":"砲台镇","name":"吴记卤鹅(砲台分店)","branch":"","short":"吴记卤鹅(砲","rating":null,"imported":true,"xhs":true,"cat":"卤味烧腊","area":"炮台镇","lng":116.481995,"lat":23.509786,"addr":"东港路60号","hours":"08:00-24:00","tags":["卤鹅","本地人扎堆"],"dishes":[],"geo":"poi","note":"小红书探店：卤鹅前腿一盒约15元，皮Q弹肉有嚼劲，本地人扎堆买；另有吴记烧鹅，约30-40元/斤，路过可尝。","amap":{"r":4,"c":0,"o":"08:00-24:00"},"photos":["https://store.is.autonavi.com/showpic/c5baa2c5ebbf2c640000006163212389?type=pic","http://store.is.autonavi.com/showpic/30b40f014228352eb21d4bdeaabfe2e7","http://store.is.autonavi.com/showpic/91285b073effc75e35fe32a0d4a0a38d"]},
+  {"id":"pt003","city":"砲台镇","name":"新寨门冰室","branch":"","short":"新寨门冰室","rating":null,"imported":true,"xhs":true,"cat":"甜品冰室","area":"炮台镇","lng":116.479245,"lat":23.513892,"addr":"新关路与竞智路交叉口西40米","hours":"11:00-23:30","tags":["绵绵冰","27年老店","红糖花生"],"dishes":[],"geo":"poi","note":"小红书探店：镇上27年老式刨冰店，已成地标。招牌绵绵冰撒潮汕红糖花生，底下埋雪糕/卤蛋/莲藕/板栗，料多到溢出；推荐芋泥绵绵冰、什锦冰沙；人均约16元。","amap":{"r":4.4,"c":16,"o":"11:00-23:30"},"photos":["http://store.is.autonavi.com/showpic/9bd3425b79ba54af296bd9e3b467740d","https://aos-comment.amap.com/B0IA393RJC/comment/7c407e7c9ecad9a03006c93d0c7c1a5e_2048_2048_80.jpg"]},
+  {"id":"pt004","city":"砲台镇","name":"广兴糖铺(砲台店)","branch":"","short":"广兴糖铺(砲","rating":null,"imported":true,"xhs":true,"cat":"茶食手信","area":"炮台镇","lng":116.483905,"lat":23.505444,"addr":"涵华路482号","hours":"08:00-22:00","tags":["鸡蛋酥","肚脐饼"],"dishes":[],"geo":"poi","note":"小红书探店：潮汕特色茶食，鸡蛋酥和肚脐饼最出名，两大袋约30元，适合当手信。","amap":{"r":4.3,"c":0,"o":"08:00-22:00"}},
+  {"id":"pt005","city":"砲台镇","name":"英歌魂(揭阳砲台店)","branch":"","short":"英歌魂(揭阳","rating":null,"imported":true,"xhs":true,"cat":"饮品","area":"炮台镇","lng":116.479719,"lat":23.51035,"addr":"砲台镇涵华路123号英歌魂","hours":"11:00-23:00","tags":["青芒油柑"],"dishes":[],"geo":"poi","note":"小红书探店：镇上的英歌茶/英歌魂，潮汕本地饮品，青芒油柑一绝，在潮汕喝更有感觉。","amap":{"r":4,"c":17,"o":"11:00-23:00"},"photos":["http://store.is.autonavi.com/showpic/708ec93ba0e1b0bf7fad682407923387","http://store.is.autonavi.com/showpic/8baa89ad0e1b94e02be2b540ed2f5319","http://store.is.autonavi.com/showpic/fce53e1c6a23c2a46f708dac855b0344"]},
+  {"id":"pt006","city":"砲台镇","name":"吴裕昌蚝烙(涵华路分店)","branch":"","short":"吴裕昌蚝烙(","rating":null,"imported":true,"xhs":true,"cat":"蚝烙小吃","area":"炮台镇","lng":116.476979,"lat":23.513413,"addr":"空港经济区砲台镇涵华西路360号","hours":"11:00-01:00","tags":["百年老店","蚝烙"],"dishes":[],"geo":"poi","note":"小红书探店：据说百年老店，蚝烙外酥里嫩、蘸鱼露吃，生蚝超多；可打包但别带上飞机（易漏油），建议现场吃。","amap":{"r":4.3,"c":20,"o":"11:00-01:00"},"photos":["https://aos-comment.amap.com/B0FFKB1J53/comment/content_media_external_file_1000012126_ss__1758943634385_16419264.jpg","http://store.is.autonavi.com/showpic/97b400418ada401093eb7a4c96d544a6","https://aos-comment.amap.com/B0FFKB1J53/comment/202602_15-20004_1771156843231_86865426.jpg"]},
+  {"id":"pt007","city":"砲台镇","name":"果真好(炮台店)","branch":"","short":"果真好(炮台","rating":null,"imported":true,"xhs":true,"cat":"鲜果切盘","area":"炮台镇","lng":116.479378,"lat":23.510194,"addr":"空港经济区砲台镇涵华西路186号","hours":"08:30-23:00","tags":["现切水果"],"dishes":[],"geo":"poi","note":"小红书探店：现切水果按斤计价，红菠萝蜜约22元/斤；芭乐、黄芒果、菠萝蜜、椰子条都可以选，新鲜划算。","amap":{"r":4,"c":0,"o":"08:30-23:00"},"photos":["http://store.is.autonavi.com/showpic/992811b6c9e38059c003098bea143cc2","https://store.is.autonavi.com/showpic/a48501a2f0ff6d610000003209940151?type=pic"]},
+  {"id":"pt008","city":"砲台镇","name":"阿平粿汁","branch":"","short":"阿平粿汁","rating":null,"imported":true,"xhs":true,"cat":"粿汁粿条","area":"炮台镇","lng":116.480394,"lat":23.508589,"addr":"涵华路与东港路交叉口西20米","hours":"17:00-01:00","tags":["老店","卤大肠"],"dishes":[],"geo":"poi","note":"小红书探店：老店，粿汁皮Q弹、卤汁咸香入味，可加卤大肠、肉饼、卤蛋；人均约15元。","amap":{"r":4.4,"c":15,"o":"17:00-01:00"},"photos":["https://store.is.autonavi.com/showpic/17a6bb70a31b640b0000003953640308?type=pic","https://aos-comment.amap.com/B0KRLY6GCU/comment/F5797CD9_D651_426F_AB6C_9D8A63CDB39E_L0_001_1500_200_1753634213810_07603027.jpg","http://store.is.autonavi.com/showpic/a9efc209842bf4e83ced11765c66ff9c"]},
+  {"id":"pt009","city":"砲台镇","name":"老祥光文记牛肉","branch":"","short":"老祥光文记牛","rating":null,"imported":true,"xhs":true,"cat":"粿汁粿条","area":"炮台镇","lng":116.484423,"lat":23.504788,"addr":"砲台镇涵华中路173号","hours":"08:30-17:30","tags":["牛肉丸","粿条"],"dishes":[],"geo":"poi","note":"小红书探店：牛肉是早晨新鲜的，牛肉丸Q弹爆汁；炒粿条和汤粿条都好吃。","amap":{"r":4.6,"c":19,"o":"08:30-17:30"},"photos":["https://aos-comment.amap.com/B0HR2SUFW8/comment/96E69CFB_DE81_4D87_A484_4FE46992EC15_L0_001_1500_200_1769763535932_62222774.jpg","http://store.is.autonavi.com/showpic/b70fc0ae3f50f919fa9969b319f69322","https://store.is.autonavi.com/showpic/90e816a3361e44960000009466928613?type=pic"]},
+  {"id":"pt010","city":"砲台镇","name":"阿丽什锦水果","branch":"","short":"阿丽什锦水果","rating":null,"imported":true,"xhs":true,"cat":"鲜果切盘","area":"炮台镇","lng":116.484285,"lat":23.505247,"addr":"炮台镇涵华路495号","hours":"09:00-23:45","tags":["什锦水果","酸梅芭乐"],"dishes":[],"geo":"poi","note":"小红书探店：在天主教堂对面，品类多不贵，满满一大碗约25元；酸梅芭乐推荐，可打包带上飞机。","amap":{"r":3.4,"c":0,"o":"09:00-23:45"},"photos":["https://store.is.autonavi.com/showpic/28f74b5e2e54c4f201e07014752c7ead","http://store.is.autonavi.com/showpic/67125c8b0fe5d7f672e50a0cbf4d0471","https://store.is.autonavi.com/showpic/e8a976459cd7d5b90000003376016723?type=pic"]},
+  {"id":"pt011","city":"砲台镇","name":"平松粿汁","branch":"","short":"平松粿汁","rating":null,"imported":true,"xhs":true,"cat":"粿汁粿条","area":"炮台镇","lng":116.483431,"lat":23.508387,"addr":"中升路与竞智路交叉口西40米","hours":"07:00-10:30","tags":["早市","肥肠"],"dishes":[],"geo":"poi","note":"小红书探店：砲台综合市场东侧约60米，早上7点营业、约10:30关门，去晚就没咯；粿汁皮韧、卤汁咸淡正好，加肥肠卤肉超满足。","amap":{"r":4.5,"c":14,"o":"07:00-10:30"},"photos":["https://aos-comment.amap.com/B0FFHYDYJN/comment/content_media_external_file_100001964_1771077983963_93329644.jpg","http://store.is.autonavi.com/showpic/8eff0d4b6fe75b34b5c0a68014f45828","https://aos-comment.amap.com/B0FFHYDYJN/comment/content_media_external_file_100001964_1771078150921_14277259.jpg"]},
+  {"id":"pt012","city":"砲台镇","name":"猪肠糯米","branch":"","short":"猪肠糯米","rating":null,"imported":true,"xhs":true,"cat":"特色小吃","area":"炮台镇","lng":116.481807,"lat":23.507375,"addr":"炮台镇涵华西路2号新寨门冰室对面","hours":"04:00-23:00","tags":["猪肠涨糯米"],"dishes":[],"geo":"poi","note":"小红书探店：综合市场档口（新寨门冰室对面），约15元一份，猪肠涨糯米还配酸菜猪杂汤。","amap":{"r":3.9,"c":19,"o":"04:00-23:00"},"photos":["https://store.is.autonavi.com/showpic/d2e6c15420cc2dd93aa9d28ab17e9acc","http://store.is.autonavi.com/showpic/fee1adabc34b375439e8970cbdd069ee"]},
+  {"id":"pt013","city":"砲台镇","name":"旭彬粿汁(中升路店)","branch":"","short":"旭彬粿汁(中","rating":null,"imported":true,"xhs":true,"cat":"粿汁粿条","area":"炮台镇","lng":116.482677,"lat":23.507668,"addr":"空港经济区砲台镇中升路50号A","hours":"06:30-11:00","tags":["料足","卤大肠"],"dishes":[],"geo":"poi","note":"小红书探店：约10元一碗、料足足的粿汁，卤大肠好吃。","amap":{"r":4.2,"c":13,"o":"06:30-11:00"},"photos":["http://store.is.autonavi.com/showpic/b7f77ae2b741ff7c81df3db1dbcc6d3b","https://aos-comment.amap.com/B0HRLZXZIV/comment/177146117312_1771461174373_39694152.jpg"]},
+  {"id":"pt014","city":"砲台镇","name":"饼密码·正宗惠来绿豆饼(砲台店)","branch":"","short":"饼密码·正宗","rating":null,"imported":true,"xhs":true,"cat":"茶食手信","area":"炮台镇","lng":116.478885,"lat":23.510827,"addr":"砲台镇涵华路800号","hours":"08:00-21:00","tags":["绿豆饼","手信"],"dishes":[],"geo":"poi","note":"小红书探店：惠来绿豆饼约1元/个，原味超好吃，手信好选。","amap":{"r":4.2,"c":5,"o":"08:00-21:00"},"photos":["https://store.is.autonavi.com/showpic/7021d04f4b17a5dc04ceca46552d9290","https://aos-comment.amap.com/B0L1BCZ7Y6/comment/202602_15-19411_1771155675175_46915313.jpg","https://store.is.autonavi.com/showpic/5ad2a787f65c9fdd0000008025484021?type=pic"]},
+  {"id":"pt015","city":"砲台镇","name":"阿文炒粿(炮台店)","branch":"","short":"阿文炒粿(炮","rating":null,"imported":true,"xhs":true,"cat":"炒粿","area":"炮台镇","lng":116.475188,"lat":23.509426,"addr":"空港经济区砲台镇新寨村七村谢厝厅北三巷12号","hours":"11:00-13:00","tags":["湿炒牛河"],"dishes":[],"geo":"poi","note":"小红书探店：湿炒牛河，牛肉入味很嫩。","amap":{"r":4.4,"c":13,"o":"11:00-13:00"},"photos":["https://store.is.autonavi.com/showpic/6b42c06cf2961c980000003169108277?type=pic","https://store.is.autonavi.com/showpic/6e60604cbd80e7980000002405762717?type=pic","https://store.is.autonavi.com/showpic/10871163bb2bdb860000002405806303?type=pic"]},
+  /* ===== PT_IMPORT_END ===== */
 ];
 
 const CITIES = {
@@ -1571,10 +1589,11 @@ const CITIES = {
   '汕头': { center:[23.3660, 116.7000], zoom:13 },
   /* 潮汕名录：整理自《汕头饮食终极excel》的大范围清单（含金平/龙湖/濠江/澄海/南澳及潮州/揭阳周边），
      门店横跨多市，进入时固定看汕头中心城区，缩小可浏览全域，不做全量 fitBounds */
-  '潮汕': { center:[23.3700, 116.7000], zoom:12, fixedView:true }
+  '潮汕': { center:[23.3700, 116.7000], zoom:12, fixedView:true },
+    '砲台镇': { center:[23.5065, 116.4810], zoom:16, fixedView:true }
 };
 /* 内置城市（有完整清单），其余城市由用户搜索添加 */
-const BUILTIN_CITIES = ['潮州', '汕头', '潮汕'];
+const BUILTIN_CITIES = ['潮州', '汕头', '潮汕', '砲台镇'];
 
 /* =========================================================
    城市：选择、搜索添加、持久化
@@ -1699,6 +1718,7 @@ function saveChecks(){
 /* 名录店已核验出的高德评分（点评评分缺失时顶上） */
 function amapRatingOf(s){
   if (s.rating != null) return null;
+  if (s.amap && s.amap.r) return s.amap.r;
   const c = AMAPCHECK[s.id];
   return (c && typeof c === 'object' && c.rating) ? c.rating : null;
 }
@@ -2270,8 +2290,8 @@ function renderList(){
         ? `${starsHTML(s.rating)}<b>${s.rating.toFixed(1)}</b><span>· ${s.reviews} 条 · ¥${s.price}/人</span>`
         : (s.imported
           ? (vr != null
-            ? `<span class="utag">潮汕名录</span><b>★${vr.toFixed(1)}</b><span>· 高德评分</span>`
-            : `<span class="utag">潮汕名录</span><span>· 暂无评分</span>`)
+            ? `<span class="utag">${s.xhs ? '小红书探店' : '潮汕名录'}</span><b>★${vr.toFixed(1)}</b><span>· 高德评分</span>`
+            : `<span class="utag">${s.xhs ? '小红书探店' : '潮汕名录'}</span><span>· 暂无评分</span>`)
           : `${rankHTML(s.rank)}<span>· 攻略清单 · 暂无点评数据</span>`));
     const pill = s.user
       ? `<div class="pill mine">${s.tags && s.tags[0] === '高德搜索添加' ? '高德' : '新店'}</div>`
@@ -2282,7 +2302,7 @@ function renderList(){
             : (vr != null
               ? `<div class="pill mark">高德 ${vr.toFixed(1)}</div>`
               : (s.imported
-                ? `<div class="pill mark">名录</div>`
+                ? `<div class="pill mark">${s.xhs ? '探店' : '名录'}</div>`
                 : `<div class="pill mark">清单推荐</div>`))));
     return `<button class="card ${selIdx >= 0 ? 'sel' : ''}" data-id="${s.id}" style="--dotc:${s.user ? '#4b5bab' : ratingColor(s.rating)}">
       <div class="c-main">
@@ -2611,8 +2631,8 @@ function renderDetail(){
            <div>${starsHTML(s.amap.r)}
              <div class="d-score-sub">高德地图评分${s.amap.c ? ` · 人均 ¥${s.amap.c}` : ''} · 暂无大众点评评分</div>
            </div>`
-        : `<div class="d-num" style="color:#2f6f61;font-size:20px;letter-spacing:2px">名录</div>
-           <div><div class="d-score-sub" style="margin-top:4px">潮汕饮食名录整理 · 高德暂无评分</div></div>`)
+        : `<div class="d-num" style="color:#2f6f61;font-size:20px;letter-spacing:2px">${s.xhs ? '探店' : '名录'}</div>
+           <div><div class="d-score-sub" style="margin-top:4px">${s.xhs ? '小红书探店整理' : '潮汕饮食名录整理'} · 高德暂无评分</div></div>`)
         : (s.imported
           ? `<div class="d-num" style="color:#2f6f61;font-size:20px;letter-spacing:2px">名录</div>
              <div><div class="d-score-sub" style="margin-top:4px">潮汕饮食名录整理 · 高德暂无评分</div></div>`
@@ -2639,7 +2659,7 @@ function renderDetail(){
     <button class="d-close" data-act="close" title="关闭">×</button>
     <div class="d-cat">${s.cat}${selIdx >= 0 ? ` · 路线${selIdx === 0 ? '起点 A' : '终点 B'}` : ''}${s.user ? ' · 网友添加' : ''}</div>
     <div class="d-name">${s.name}</div>
-    <div class="d-branch">${s.branch ? `${esc(s.branch)} · ` : ''}${esc(s.city)}${s.imported ? ' · 汕头饮食名录' : ''}</div>
+    <div class="d-branch">${s.branch ? `${esc(s.branch)} · ` : ''}${esc(s.city)}${s.imported ? (s.xhs ? ' · 小红书探店' : ' · 汕头饮食名录') : ''}</div>
     ${s.photos && s.photos.length ? `
       <div class="d-photos">${s.photos.map(u => `<img src="${u}" alt="${s.name}" loading="lazy" />`).join('')}</div>
       <div class="d-photo-src">门头照片 · 来源高德地图</div>` : ''}
