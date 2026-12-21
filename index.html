@@ -173,6 +173,13 @@
   .nbbar{position:absolute;top:12px;left:12px;z-index:600;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:calc(100% - 24px)}
   #nbToggle{border:0;border-radius:999px;padding:9px 15px;background:#fffdf8;color:var(--ink);font-size:12px;font-weight:600;box-shadow:0 4px 14px rgba(60,40,20,.2);cursor:pointer;letter-spacing:.5px}
   #nbToggle.on{background:linear-gradient(140deg,#c0372c,#e2913f);color:#fff}
+  #locBtn{border:0;border-radius:999px;padding:9px 15px;background:#fffdf8;color:var(--ink);font-size:12px;font-weight:600;box-shadow:0 4px 14px rgba(60,40,20,.2);cursor:pointer;letter-spacing:.5px}
+  #locBtn.on{background:var(--teal);color:#fff}
+  /* 我的位置：脉冲蓝绿点 */
+  .me-pulse{position:relative;width:26px;height:26px;transform:translate(-50%,-50%)}
+  .me-pulse:before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(47,111,97,.32);animation:mepulse 2s ease-out infinite}
+  .me-core{position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);background:var(--teal);border:2.5px solid #fff;border-radius:50%;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+  @keyframes mepulse{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.4);opacity:0}}
   .nbpanel{background:rgba(255,253,248,.97);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(60,40,20,.18);font-size:12px;color:var(--ink)}
   .nb-tip{display:block;font-size:11px;color:var(--ink3);margin-bottom:8px}
   .nb-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -634,6 +641,7 @@
       <div id="map"></div>
       <div class="nbbar" id="nbbar">
         <button id="nbToggle" title="在地图上点一个位置，圈出附近高分美食">◎ 附近好店</button>
+        <button id="locBtn" title="获取你的位置；选中一家店即可规划从你出发的步行路线">⊙ 我的位置</button>
         <div class="nbpanel" id="nbpanel" hidden>
           <span class="nb-tip">点击地图选圆心，再点可换位置</span>
           <div class="nb-row">
@@ -2430,7 +2438,7 @@ function renderMineBar(){
 /* =========================================================
    真实地图：Leaflet + 高德瓦片
    ========================================================= */
-let map = null, mkLayer = null, rtLayer = null, pickLayer = null, pickMarker = null, nbLayer = null;
+let map = null, mkLayer = null, rtLayer = null, pickLayer = null, pickMarker = null, nbLayer = null, meLayer = null;
 let previewMarker = null; // 高德搜索候选的临时预览标记
 
 /* WGS84 → GCJ-02：高德瓦片为火星坐标，纠偏后店铺才与道路对齐 */
@@ -2494,13 +2502,17 @@ function initMap(){
   rtLayer = L.layerGroup().addTo(map);
   pickLayer = L.layerGroup().addTo(map);
   nbLayer = L.layerGroup().addTo(map);
+  meLayer = L.layerGroup().addTo(map);
   map.on('zoomend moveend', declutterLabels);
   map.on('click', e => {
     if (picking){ setPick(e.latlng); return; }
     if (state.nearby.on) nearbySearch(e.latlng);
   });
+  document.getElementById('locBtn').addEventListener('click', requestLocate);
 
   fitCity();
+  /* 打开地图即请求定位（浏览器会弹授权）；拒绝则可随时点「我的位置」重试 */
+  requestLocate();
 }
 
 /* 视角覆盖当前城市的全部店铺；无店铺时定位到城市中心 */
@@ -2554,6 +2566,38 @@ const pinNodes = [];
 let routeCache = { key:null, data:null };
 let lastFitKey = null;
 
+/* 用户位置：geolocation（WGS84），用于「你 → 一家店」的步行路线 */
+let ME = null, meState = '';
+function requestLocate(){
+  const btn = document.getElementById('locBtn');
+  if (!('geolocation' in navigator)){
+    meState = 'unsupported';
+    btn.textContent = '浏览器不支持定位';
+    return;
+  }
+  btn.textContent = '定位中…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    ME = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
+    meState = 'ok';
+    btn.textContent = '已定位';
+    btn.classList.add('on');
+    renderMap(); renderRouteCard(); renderHint();
+  }, err => {
+    meState = err.code === err.PERMISSION_DENIED ? 'denied' : 'failed';
+    btn.textContent = meState === 'denied' ? '定位被拒绝' : '定位失败 · 点击重试';
+  }, { enableHighAccuracy:true, timeout:10000, maximumAge:30000 });
+}
+
+/* 当前应规划的路线：两家店，或「你 → 选中的一家店」 */
+function routeTargets(){
+  const sel = state.sel.map(byId).filter(Boolean);
+  if (sel.length === 2 && sel[0].id !== sel[1].id)
+    return { a: sel[0], b: sel[1], key: sel[0].id + '>' + sel[1].id, me:false };
+  if (sel.length === 1 && ME && hasLL(sel[0]))
+    return { a: ME, b: sel[0], key: 'me>' + sel[0].id, me:true };
+  return null;
+}
+
 async function loadWalkRoute(a, b, key){
   let data = null;
   try{
@@ -2585,9 +2629,9 @@ async function loadWalkRoute(a, b, key){
   renderRouteCard();
 }
 
-function drawRoute(pair){
+function drawRoute(rt){
   const data = routeCache.data;
-  const line = data ? data.pts : [gcj(pair[0]), gcj(pair[1])];
+  const line = data ? data.pts : [gcj(rt.a), gcj(rt.b)];
   L.polyline(line, { color:'#fffdf9', weight:11, opacity:.9, lineCap:'round', lineJoin:'round' }).addTo(rtLayer);
   L.polyline(line, {
     color:'#c0372c', weight:5, opacity:.95, lineCap:'round', lineJoin:'round',
@@ -2599,16 +2643,28 @@ function drawRoute(pair){
 }
 
 function fitPair(){
-  const pair = getPair();
-  if (!map || !pair || pair[0].city !== pair[1].city) return;
-  const key = pair[0].id + '>' + pair[1].id;
-  if (lastFitKey === key) return;
-  lastFitKey = key;
-  map.fitBounds(L.latLngBounds([gcj(pair[0]), gcj(pair[1])]), { padding:[110, 110], maxZoom:16 });
+  const rt = routeTargets();
+  if (!map || !rt) return;
+  /* 跨城两店不强制合并视野；「你 → 店」无 city 可直接合框 */
+  if (!rt.me && rt.a.city !== rt.b.city) return;
+  if (lastFitKey === rt.key) return;
+  lastFitKey = rt.key;
+  map.fitBounds(L.latLngBounds([gcj(rt.a), gcj(rt.b)]), { padding:[110, 110], maxZoom:16 });
 }
 
 function renderMap(){
   if (!map) return;
+
+  meLayer.clearLayers();
+  if (ME){
+    L.marker(gcj(ME), {
+      icon: L.divIcon({
+        className:'', iconSize:[0,0], iconAnchor:[0,0],
+        html:'<div class="me-pulse"><div class="me-core"></div></div>'
+      }),
+      interactive:false, zIndexOffset:2000, title:'我的位置'
+    }).addTo(meLayer);
+  }
 
   mkLayer.clearLayers();
   pinNodes.length = 0;
@@ -2623,18 +2679,19 @@ function renderMap(){
   });
 
   rtLayer.clearLayers();
-  const pair = getPair();
-  if (!pair || pair[0].city !== pair[1].city || !hasLL(pair[0]) || !hasLL(pair[1])){
+  const rt = routeTargets();
+  /* 两家店但跨城，或目标店无坐标：不出路线 */
+  const twoShopCross = rt && !rt.me && rt.a.city !== rt.b.city;
+  if (!rt || twoShopCross || !hasLL(rt.b)){
     routeCache = { key:null, data:null };
     lastFitKey = null;
   } else {
-    const key = pair[0].id + '>' + pair[1].id;
-    if (routeCache.key !== key){
-      routeCache = { key, data:null };
+    if (routeCache.key !== rt.key){
+      routeCache = { key: rt.key, data:null };
       lastFitKey = null;
-      loadWalkRoute(pair[0], pair[1], key);
+      loadWalkRoute(rt.a, rt.b, rt.key);
     }
-    drawRoute(pair);
+    drawRoute(rt);
     fitPair();
   }
   requestAnimationFrame(declutterLabels);
@@ -2829,6 +2886,32 @@ function renderRouteCard(){
   const el = document.getElementById('routecard');
   const pair = getPair();
   if (!pair){
+    /* 只选一家店且已定位：规划「你 → 这家店」 */
+    const s = state.sel.length === 1 ? byId(state.sel[0]) : null;
+    if (s && ME && hasLL(s)){
+      const straight = haversine(ME, s);
+      const far = straight > 30000;
+      const data = routeCache.key === 'me>' + s.id ? routeCache.data : null;
+      el.hidden = false;
+      el.innerHTML = `
+        <div class="rc-top"><span>步行路线 · 从你出发</span><button data-act="clear" title="清除">×</button></div>
+        <div class="rc-stops">
+          <div class="stop"><span class="b" style="background:var(--teal)">我</span><span class="n">你的位置</span><span class="a">已定位</span></div>
+          <div class="rc-dash"></div>
+          <div class="stop b2"><span class="b">A</span><span class="n">${esc(s.name)}</span><span class="a">${esc(s.area || s.city)}</span></div>
+        </div>
+        <div class="rc-metrics">
+          <div><b>${data ? fmtDist(data.dist) : '…'}</b><span>步行距离</span></div>
+          <div><b>${data ? data.minutes : '…'}</b><span>分钟</span></div>
+          <div><b>${data ? (data.mode === 'real' ? '沿街' : '估算') : '规划中'}</b><span>${data && data.mode === 'real' ? '真实路网' : '直线×1.28'}</span></div>
+        </div>
+        ${data && data.mode === 'est' ? `<div class="rc-warn">步行路径服务暂时不可用，当前为直线距离 ×1.28 的估算值，仅供参考。</div>` : ''}
+        ${far ? `<div class="rc-warn">你与该店相距较远（直线约 ${(straight/1000).toFixed(0)} 公里），步行不现实，建议打车或公共交通。</div>` : ''}
+        <div class="rc-actions">
+          <button data-act="clear2">清除路线</button>
+        </div>`;
+      return;
+    }
     el.hidden = true; el.innerHTML = ''; return;
   }
   const [a, b] = pair;
@@ -2897,7 +2980,9 @@ function renderHint(){
     el.innerHTML = '点击店铺查看点评详情 · 再点第二家规划步行路线';
   } else if (sel.length === 1){
     el.style.display = 'flex';
-    el.innerHTML = `已选 <b>A · ${sel[0].short}</b>，再点一家即可规划步行路线`;
+    el.innerHTML = ME && hasLL(sel[0])
+      ? `已选 <b>A · ${sel[0].short}</b>，已显示从你出发的步行路线 · 再点一家可规划两店路线`
+      : `已选 <b>A · ${sel[0].short}</b>，再点一家规划两店路线 · 点「我的位置」可规划从你出发的路线`;
   } else {
     el.style.display = 'none';
   }
