@@ -2588,12 +2588,13 @@ function requestLocate(){
   }, { enableHighAccuracy:true, timeout:10000, maximumAge:30000 });
 }
 
-/* 当前应规划的路线：两家店，或「你 → 选中的一家店」 */
+/* 当前应规划的路线：两家店，或「你 → 选中的一家店」（超过 100 公里不规划步行） */
+const MAX_ME_ROUTE = 100000;
 function routeTargets(){
   const sel = state.sel.map(byId).filter(Boolean);
   if (sel.length === 2 && sel[0].id !== sel[1].id)
     return { a: sel[0], b: sel[1], key: sel[0].id + '>' + sel[1].id, me:false };
-  if (sel.length === 1 && ME && hasLL(sel[0]))
+  if (sel.length === 1 && ME && hasLL(sel[0]) && haversine(ME, sel[0]) <= MAX_ME_ROUTE)
     return { a: ME, b: sel[0], key: 'me>' + sel[0].id, me:true };
   return null;
 }
@@ -2886,9 +2887,9 @@ function renderRouteCard(){
   const el = document.getElementById('routecard');
   const pair = getPair();
   if (!pair){
-    /* 只选一家店且已定位：规划「你 → 这家店」 */
+    /* 只选一家店且已定位：规划「你 → 这家店」（超过 100 公里不规划） */
     const s = state.sel.length === 1 ? byId(state.sel[0]) : null;
-    if (s && ME && hasLL(s)){
+    if (s && ME && hasLL(s) && haversine(ME, s) <= MAX_ME_ROUTE){
       const straight = haversine(ME, s);
       const far = straight > 30000;
       const data = routeCache.key === 'me>' + s.id ? routeCache.data : null;
@@ -2980,8 +2981,11 @@ function renderHint(){
     el.innerHTML = '点击店铺查看点评详情 · 再点第二家规划步行路线';
   } else if (sel.length === 1){
     el.style.display = 'flex';
+    const tooFar = ME && hasLL(sel[0]) && haversine(ME, sel[0]) > MAX_ME_ROUTE;
     el.innerHTML = ME && hasLL(sel[0])
-      ? `已选 <b>A · ${sel[0].short}</b>，已显示从你出发的步行路线 · 再点一家可规划两店路线`
+      ? (tooFar
+        ? `已选 <b>A · ${sel[0].short}</b>，距你超过 100 公里，未规划步行路线 · 再点一家可规划两店路线`
+        : `已选 <b>A · ${sel[0].short}</b>，已显示从你出发的步行路线 · 再点一家可规划两店路线`)
       : `已选 <b>A · ${sel[0].short}</b>，再点一家规划两店路线 · 点「我的位置」可规划从你出发的路线`;
   } else {
     el.style.display = 'none';
