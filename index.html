@@ -176,10 +176,10 @@
   #locBtn{border:0;border-radius:999px;padding:9px 15px;background:#fffdf8;color:var(--ink);font-size:12px;font-weight:600;box-shadow:0 4px 14px rgba(60,40,20,.2);cursor:pointer;letter-spacing:.5px}
   #locBtn.on{background:var(--teal);color:#fff}
   /* 我的位置：脉冲蓝绿点 */
-  .me-pulse{position:relative;width:44px;height:44px;transform:translate(-50%,-50%)}
-  .me-pulse:before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(47,111,97,.30);animation:mepulse 2s ease-out infinite}
-  .me-core{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);background:var(--teal);border:3.5px solid #fff;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.4)}
-  @keyframes mepulse{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+  .me-pulse{position:relative;width:56px;height:56px;transform:translate(-50%,-50%)}
+  .me-pulse:before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(224,148,63,.28);animation:mepulse 2s ease-out infinite}
+  .me-star{position:absolute;left:50%;top:50%;width:38px;height:38px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+  @keyframes mepulse{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.1);opacity:0}}
   .nbpanel{background:rgba(255,253,248,.97);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(60,40,20,.18);font-size:12px;color:var(--ink)}
   .nb-tip{display:block;font-size:11px;color:var(--ink3);margin-bottom:8px}
   .nb-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -2536,8 +2536,8 @@ function pinIcon(st, selIdx){
   const active = selIdx >= 0;
   /* 最新点击选中的那家：独特聚焦标记 */
   const focus = active && state.sel[state.sel.length - 1] === st.id;
-  /* 潮汕 664 家名录店未选中时用紧凑圆点，避免数百个「荐」字气泡拥挤；砲台镇等少量探店店与其他城市一致用大针 */
-  if (st.imported && !active && !st.xhs){
+  /* 潮汕 664 家名录店未选中时用紧凑圆点，避免数百个「荐」字气泡拥挤；其余城市与其他店铺一致用大针 */
+  if (st.city === '潮汕' && st.imported && !active){
     return L.divIcon({
       className:'', iconSize:[0,0], iconAnchor:[0,0],
       html:`<div class="mki idot"><div class="dot"></div><div class="lbl">${st.short}</div></div>`
@@ -2660,7 +2660,7 @@ function renderMap(){
     L.marker(gcj(ME), {
       icon: L.divIcon({
         className:'', iconSize:[0,0], iconAnchor:[0,0],
-        html:'<div class="me-pulse"><div class="me-core"></div></div>'
+        html:'<div class="me-pulse"><svg class="me-star" viewBox="0 0 36 36"><polygon points="18,2 21.8,12.7 33.2,13.1 24.2,20 27.4,30.9 18,24.5 8.6,30.9 11.8,20 2.8,13.1 14.2,12.7" fill="#e2943f" stroke="#fffdf9" stroke-width="2.5" stroke-linejoin="round"/></svg></div>'
       }),
       interactive:false, zIndexOffset:2000, title:'我的位置'
     }).addTo(meLayer);
@@ -2710,7 +2710,7 @@ function declutterLabels(){
     const lbl = el.querySelector('.lbl');
     if (!lbl) return;
     const p = map.latLngToContainerPoint(ll);
-    const isDot = !!st.imported && state.sel.indexOf(st.id) < 0;
+    const isDot = st.city === '潮汕' && !!st.imported && state.sel.indexOf(st.id) < 0;
     const cw = isDot ? 10.5 : 11.6;
     const ly = isDot ? 7 : 17;
     const w = st.short.length * cw + 6, h = 14;
