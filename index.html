@@ -1777,6 +1777,13 @@ function amapRatingOf(s){
   const c = AMAPCHECK[s.id];
   return (c && typeof c === 'object' && c.rating) ? c.rating : null;
 }
+/* 导入店来源标签：与详情页文案一致 */
+function srcLabel(s){
+  if (s.xhs) return '小红书探店';
+  if (s.city === '深圳') return '高德分享';
+  if (s.city === '顺德') return '顺德指南';
+  return '潮汕名录';
+}
 
 function _vnorm(x){
   return String(x || '').toLowerCase()
@@ -1871,6 +1878,8 @@ function rebuildShops(){
   const mineIds = new Set(MINE.map(s => s.id));
   /* 名录店：用高德结果回填 amap/photos，与内置店同一套展示 */
   STORES.forEach(s => {
+    /* 深圳/顺德/砲台镇导入记录补 imported 标记，列表/详情走同一分支 */
+    if (!s.imported && (s.xhs || s.city === '深圳' || s.city === '顺德' || s.city === '砲台镇')) s.imported = true;
     if (!s.imported || s.amap) return;
     const c = AMAPCHECK[s.id];
     if (c && typeof c === 'object' && c.rating != null && !c.none){
@@ -2344,10 +2353,10 @@ function renderList(){
       : (s.rating != null
         ? `${starsHTML(s.rating)}<b>${s.rating.toFixed(1)}</b><span>· ${s.reviews} 条 · ¥${s.price}/人</span>`
         : (s.imported
-          ? (vr != null
-            ? `<span class="utag">${s.xhs ? '小红书探店' : '潮汕名录'}</span><b>★${vr.toFixed(1)}</b><span>· 高德评分</span>`
-            : `<span class="utag">${s.xhs ? '小红书探店' : '潮汕名录'}</span><span>· 暂无评分</span>`)
-          : `${rankHTML(s.rank)}<span>· 攻略清单 · 暂无点评数据</span>`));
+        ? (vr != null
+          ? `<span class="utag">${srcLabel(s)}</span><b>★${vr.toFixed(1)}</b><span>· ${s.amap && s.amap.c ? `人均 ¥${s.amap.c} · 高德评分` : '高德评分'}</span>`
+          : `<span class="utag">${srcLabel(s)}</span><span>· 暂无评分</span>`)
+        : `${rankHTML(s.rank)}<span>· 攻略清单 · 暂无点评数据</span>`));
     const pill = s.user
       ? `<div class="pill mine">${s.tags && s.tags[0] === '高德搜索添加' ? '高德' : '新店'}</div>`
       : (s.rating != null
@@ -2688,10 +2697,10 @@ function renderDetail(){
              <div class="d-score-sub">高德地图评分${s.amap.c ? ` · 人均 ¥${s.amap.c}` : ''} · 暂无大众点评评分</div>
            </div>`
         : `<div class="d-num" style="color:#2f6f61;font-size:20px;letter-spacing:2px">${s.xhs ? '探店' : '名录'}</div>
-           <div><div class="d-score-sub" style="margin-top:4px">${s.xhs ? '小红书探店整理' : '潮汕饮食名录整理'} · 高德暂无评分</div></div>`)
+           <div><div class="d-score-sub" style="margin-top:4px">${srcLabel(s)} · 高德暂无评分</div></div>`)
         : (s.imported
           ? `<div class="d-num" style="color:#2f6f61;font-size:20px;letter-spacing:2px">名录</div>
-             <div><div class="d-score-sub" style="margin-top:4px">潮汕饮食名录整理 · 高德暂无评分</div></div>`
+             <div><div class="d-score-sub" style="margin-top:4px">${srcLabel(s)} · 高德暂无评分</div></div>`
           : `<div class="d-num" style="color:#2f6f61;font-size:21px;letter-spacing:1px">${'★'.repeat(s.rank)}${'☆'.repeat(3 - s.rank)}</div>
              <div><div class="d-score-sub" style="margin-top:4px">攻略清单推荐 · 暂无大众点评评分</div></div>`));
 
